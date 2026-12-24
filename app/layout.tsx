@@ -19,12 +19,10 @@ export const metadata: Metadata = {
     default: 'Tessera Studio — Ideas shaped into experiences',
     template: '%s — Tessera Studio',
   },
-  description: site.description,
   openGraph: {
     type: 'website',
     siteName: 'Tessera Studio',
     title: 'Tessera Studio — Ideas shaped into experiences',
-    description: site.description,
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: 'Tessera Studio emblem' }],
   },
   twitter: {
