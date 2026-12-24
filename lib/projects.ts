@@ -35,6 +35,7 @@ export const projects: Project[] = [
       'A digital destination for a contemporary dining experience, combining elegant visual storytelling, sophisticated presentation and intuitive navigation.',
     role: ['Creative direction', 'UI / UX design', 'Front-end development'],
     stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'GSAP'],
+    liveUrl: 'https://studio-tessera.github.io/Savore/',
     cover: {
       src: '/images/savore-hero.webp',
       alt: 'Plated dish in warm low light on a dark burgundy table, used as the Savorè hero image',
@@ -57,6 +58,7 @@ export const projects: Project[] = [
       'An immersive browser-native gaming destination bringing together interactive games, distinctive visual direction and a cinematic digital environment.',
     role: ['Concept', 'Visual identity', 'Interaction design', 'Development'],
     stack: ['React', 'TypeScript', 'Canvas / WebGL', 'GSAP'],
+    liveUrl: 'https://studio-tessera.github.io/Nexus-Arcade/',
     cover: {
       src: '/images/nexus-hero.webp',
       alt: 'Atmospheric violet and gold environment from the Nexus Arcade homepage',

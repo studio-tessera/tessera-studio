@@ -7,7 +7,7 @@ import { Emblem, Wordmark } from '@/components/brand/emblem'
 import { navLinks } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
-const lightRoutes = ['/portfolio', '/studio', '/portfolio/savore']
+const lightRoutes = ['/studio', '/portfolio/savore']
 
 export function SiteNav() {
   const pathname = usePathname()

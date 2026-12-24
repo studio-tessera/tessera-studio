@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
-import { SplitReveal } from '@/components/motion/split-reveal'
-import { Reveal } from '@/components/motion/reveal'
-import { SectionLabel } from '@/components/ui/cta-link'
+import { PortfolioHero } from '@/components/portfolio/portfolio-hero'
+import { PortfolioProcess } from '@/components/portfolio/portfolio-process'
+import { PortfolioTools } from '@/components/portfolio/portfolio-tools'
 import { PortfolioGallery } from '@/components/portfolio/portfolio-gallery'
-import { EnquiryCta } from '@/components/shared/enquiry-cta'
+import { PortfolioClosingCta } from '@/components/portfolio/portfolio-closing-cta'
+import styles from './portfolio.module.css'
 
 export const metadata: Metadata = {
   title: 'Portfolio',
@@ -12,26 +13,34 @@ export const metadata: Metadata = {
 
 export default function PortfolioPage() {
   return (
-    <main id="main" className="env-portfolio bg-background text-foreground">
-      <section className="mx-auto flex max-w-7xl flex-col gap-24 px-6 pb-32 pt-40 md:px-10 md:pt-52">
-        <header className="flex flex-col gap-10">
-          <SectionLabel>Portfolio</SectionLabel>
-          <SplitReveal
-            as="h1"
-            immediate
-            delay={0.3}
-            text={'Selected work\n/ 2026'}
-            className="font-serif text-[18vw] leading-[0.85] tracking-tight md:text-[10rem]"
-          />
-          <Reveal className="md:ml-[40%]">
-            <p className="max-w-md text-pretty text-lg leading-relaxed text-muted-foreground">
-              Every project begins with a different idea. Every outcome deserves its own identity.
+    <main id="main" className={styles.page}>
+      <PortfolioHero />
+      <PortfolioProcess />
+      <PortfolioTools />
+      <section
+        aria-labelledby="portfolio-projects-heading"
+        className="mx-auto flex max-w-7xl flex-col gap-12 px-6 py-24 md:px-10 md:py-32"
+      >
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="flex items-center gap-3 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-[#D9BC8C]">
+              <span aria-hidden="true" className="size-1.5 rotate-45 bg-[#D9BC8C]" />
+              Selected projects
             </p>
-          </Reveal>
-        </header>
+            <h2
+              id="portfolio-projects-heading"
+              className="mt-4 font-serif text-4xl leading-none tracking-tight text-[#F1E6D2] md:text-6xl"
+            >
+              Work shaped with <em className="text-[#D9BC8C]">intention.</em>
+            </h2>
+          </div>
+          <p className="max-w-xs text-sm leading-relaxed text-[#F1E6D2]/65">
+            Every project begins with a different idea. Every outcome deserves its own identity.
+          </p>
+        </div>
         <PortfolioGallery />
       </section>
-      <EnquiryCta heading={'Have a project\nthat belongs here?'} />
+      <PortfolioClosingCta />
     </main>
   )
 }
