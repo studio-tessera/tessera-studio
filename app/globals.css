@@ -1,0 +1,232 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-manrope), 'Manrope', system-ui, sans-serif;
+  --font-serif: var(--font-instrument), 'Instrument Serif', Georgia, serif;
+  --font-mono: var(--font-plex-mono), 'IBM Plex Mono', ui-monospace, monospace;
+
+  --color-obsidian: #11110f;
+  --color-porcelain: #eae3d7;
+  --color-gold: #b49a72;
+  --color-champagne: #d5c9b7;
+  --color-graphite: #302d29;
+  --color-stone: #77736b;
+  --color-navy: #0d1622;
+  --color-navy-line: #22344a;
+  --color-burgundy: #4e1520;
+  --color-burgundy-soft: #7a2a36;
+  --color-ivory: #f3ede3;
+  --color-violet: #6d55b0;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  color-scheme: dark;
+  --background: #11110f;
+  --foreground: #eae3d7;
+  --card: #1a1916;
+  --card-foreground: #eae3d7;
+  --popover: #1a1916;
+  --popover-foreground: #eae3d7;
+  --primary: #b49a72;
+  --primary-foreground: #11110f;
+  --secondary: #302d29;
+  --secondary-foreground: #eae3d7;
+  --muted: #302d29;
+  --muted-foreground: #a39d92;
+  --accent: #d5c9b7;
+  --accent-foreground: #11110f;
+  --destructive: #c4554d;
+  --border: rgb(234 227 215 / 0.14);
+  --input: rgb(234 227 215 / 0.22);
+  --ring: #b49a72;
+  --radius: 0.25rem;
+
+  --gold-metal: linear-gradient(
+    100deg,
+    #8c744f 0%,
+    #c9b08a 28%,
+    #efe2c8 46%,
+    #b49a72 62%,
+    #7d6747 100%
+  );
+}
+
+/* Page environments: each route sets its own world on <main>. */
+.env-home {
+  --background: #11110f;
+  --foreground: #eae3d7;
+  --muted-foreground: #a39d92;
+  --border: rgb(234 227 215 / 0.14);
+}
+.env-portfolio {
+  --background: #eae3d7;
+  --foreground: #1c1b18;
+  --muted-foreground: #5f5b54;
+  --border: rgb(28 27 24 / 0.16);
+  --primary: #8a7350;
+  --input: rgb(28 27 24 / 0.25);
+}
+.env-services {
+  --background: #0d1622;
+  --foreground: #e6e1d6;
+  --muted-foreground: #95a0ad;
+  --border: rgb(150 175 205 / 0.18);
+  --card: #111d2c;
+}
+.env-studio {
+  --background: #f3ede3;
+  --foreground: #2a1015;
+  --muted-foreground: #6b5a55;
+  --border: rgb(78 21 32 / 0.18);
+  --primary: #4e1520;
+  --primary-foreground: #f3ede3;
+}
+.env-contact {
+  --background: #1a1917;
+  --foreground: #f1ece3;
+  --muted-foreground: #a8a297;
+  --border: rgb(241 236 227 / 0.14);
+  --input: rgb(241 236 227 / 0.24);
+}
+.env-savore {
+  --background: #f3ede3;
+  --foreground: #2a1015;
+  --muted-foreground: #6b5a55;
+  --border: rgb(78 21 32 / 0.18);
+  --primary: #4e1520;
+  --primary-foreground: #f3ede3;
+}
+.env-nexus {
+  --background: #0b0a10;
+  --foreground: #ebe6f2;
+  --muted-foreground: #9d97ad;
+  --border: rgb(180 165 230 / 0.16);
+  --primary: #c3a97a;
+  --card: #15131d;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: 'ss01', 'kern';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: #b49a72;
+    color: #11110f;
+  }
+  :focus-visible {
+    outline: 1px solid var(--ring);
+    outline-offset: 4px;
+  }
+}
+
+@utility text-gold-metal {
+  background-image: var(--gold-metal);
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@utility bg-gold-metal {
+  background-image: var(--gold-metal);
+  background-size: 200% 100%;
+}
+
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@utility blueprint-grid {
+  background-image:
+    linear-gradient(rgb(150 175 205 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(150 175 205 / 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Line-reveal mask used by SplitReveal */
+.split-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.split-word {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Animated underline for text links */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.link-underline:hover,
+.link-underline:focus-visible {
+  background-size: 100% 1px;
+}
+
+@keyframes gold-sheen {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+.sheen-on-hover:hover {
+  animation: gold-sheen 1.6s ease forwards;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+.animate-drift {
+  animation: drift 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
