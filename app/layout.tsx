@@ -23,10 +23,10 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'Tessera Studio',
     title: 'Tessera Studio — Ideas shaped into experiences',
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: 'Tessera Studio emblem' }],
+    images: [{ url: '/og-image.jpg', width: 1080, height: 1080, type: 'image/jpeg', alt: 'Tessera Studio emblem' }],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     images: [{ url: '/og-image.jpg', alt: 'Tessera Studio emblem' }],
   },
 }
