@@ -25,9 +25,12 @@ export const metadata: Metadata = {
     siteName: 'Tessera Studio',
     title: 'Tessera Studio — Ideas shaped into experiences',
     description: site.description,
-    images: [{ url: '/images/sculpture.webp', width: 1800, height: 1012, alt: 'Champagne-gold abstract sculpture' }],
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: 'Tessera Studio emblem' }],
   },
-  twitter: { card: 'summary_large_image' },
+  twitter: {
+    card: 'summary_large_image',
+    images: [{ url: '/og-image.jpg', alt: 'Tessera Studio emblem' }],
+  },
 }
 
 export const viewport: Viewport = {
