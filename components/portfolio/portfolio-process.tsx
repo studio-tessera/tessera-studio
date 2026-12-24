@@ -2,6 +2,8 @@
 
 import { useRef } from 'react'
 import { gsap, useGSAP, prefersReducedMotion } from '@/lib/gsap'
+import { cn } from '@/lib/utils'
+import styles from '@/app/portfolio/portfolio.module.css'
 
 const STEPS = [
   {
@@ -102,7 +104,11 @@ export function PortfolioProcess() {
               id="portfolio-process-heading"
               className="mt-4 font-serif text-5xl leading-[0.95] tracking-tight text-[#F1E6D2] md:text-7xl"
             >
-              Thoughtful from <em className="text-[#D9BC8C]">first sketch</em> to launch.
+              Thoughtful from{' '}
+              <span className={cn(styles.fontCalligraphy, 'inline-block pl-1.5 pr-1 text-[1.24em] font-normal text-[#D9BC8C]')}>
+                first sketch
+              </span>{' '}
+              to launch.
             </h2>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-[#F1E6D2]/65">

@@ -1,10 +1,30 @@
 import type { Metadata } from 'next'
+import { Anton, Caveat, Pinyon_Script } from 'next/font/google'
 import { PortfolioHero } from '@/components/portfolio/portfolio-hero'
 import { PortfolioProcess } from '@/components/portfolio/portfolio-process'
 import { PortfolioTools } from '@/components/portfolio/portfolio-tools'
 import { PortfolioGallery } from '@/components/portfolio/portfolio-gallery'
 import { PortfolioClosingCta } from '@/components/portfolio/portfolio-closing-cta'
+import { cn } from '@/lib/utils'
 import styles from './portfolio.module.css'
+
+const anton = Anton({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-portfolio-display',
+})
+
+const caveat = Caveat({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-portfolio-brush',
+})
+
+const pinyonScript = Pinyon_Script({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-portfolio-script',
+})
 
 export const metadata: Metadata = {
   title: 'Portfolio',
@@ -13,7 +33,10 @@ export const metadata: Metadata = {
 
 export default function PortfolioPage() {
   return (
-    <main id="main" className={styles.page}>
+    <main
+      id="main"
+      className={cn(styles.page, anton.variable, caveat.variable, pinyonScript.variable)}
+    >
       <PortfolioHero />
       <PortfolioProcess />
       <PortfolioTools />
@@ -31,7 +54,10 @@ export default function PortfolioPage() {
               id="portfolio-projects-heading"
               className="mt-4 font-serif text-4xl leading-none tracking-tight text-[#F1E6D2] md:text-6xl"
             >
-              Work shaped with <em className="text-[#D9BC8C]">intention.</em>
+              Work shaped with{' '}
+              <span className={cn(styles.fontCalligraphy, 'text-[1.28em] font-normal text-[#D9BC8C]')}>
+                intention.
+              </span>
             </h2>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-[#F1E6D2]/65">

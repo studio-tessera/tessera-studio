@@ -18,9 +18,12 @@ export function PortfolioClosingCta() {
           </p>
           <h2
             id="portfolio-cta-heading"
-            className="max-w-4xl font-serif text-6xl leading-[0.92] tracking-tight text-[#F1E6D2] md:text-8xl"
+            className="max-w-4xl font-serif text-6xl leading-[0.95] tracking-tight text-[#F1E6D2] md:text-8xl"
           >
-            Let&rsquo;s create something <em className="text-[#D9BC8C]">amazing</em>
+            Let&rsquo;s create something{' '}
+            <span className={cn(styles.fontCalligraphy, 'block text-[1.28em] leading-[0.95] font-normal text-[#D9BC8C] sm:inline')}>
+              amazing
+            </span>
           </h2>
         </Reveal>
 

@@ -82,7 +82,11 @@ export function PortfolioTools() {
               id="portfolio-tools-heading"
               className="mt-4 font-serif text-4xl leading-none tracking-tight text-[#F1E6D2] md:text-6xl"
             >
-              Crafted with a <em className="text-[#D9BC8C]">modern</em> stack.
+              Crafted with a{' '}
+              <span className={cn(styles.fontCalligraphy, 'text-[1.3em] font-normal text-[#D9BC8C]')}>
+                modern
+              </span>{' '}
+              stack.
             </h2>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-[#F1E6D2]/65">
