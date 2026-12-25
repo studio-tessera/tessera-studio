@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Anton, Caveat, Pinyon_Script } from 'next/font/google'
+import { Bodoni_Moda, Cormorant_Garamond, Pinyon_Script } from 'next/font/google'
 import { PortfolioHero } from '@/components/portfolio/portfolio-hero'
 import { PortfolioProcess } from '@/components/portfolio/portfolio-process'
 import { PortfolioTools } from '@/components/portfolio/portfolio-tools'
@@ -8,16 +8,17 @@ import { PortfolioClosingCta } from '@/components/portfolio/portfolio-closing-ct
 import { cn } from '@/lib/utils'
 import styles from './portfolio.module.css'
 
-const anton = Anton({
+const bodoniModa = Bodoni_Moda({
   subsets: ['latin'],
-  weight: '400',
-  variable: '--font-portfolio-display',
+  weight: '800',
+  variable: '--font-portfolio-bodoni',
 })
 
-const caveat = Caveat({
+const cormorantGaramond = Cormorant_Garamond({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-portfolio-brush',
+  weight: '500',
+  style: 'italic',
+  variable: '--font-portfolio-cormorant',
 })
 
 const pinyonScript = Pinyon_Script({
@@ -35,7 +36,7 @@ export default function PortfolioPage() {
   return (
     <main
       id="main"
-      className={cn(styles.page, anton.variable, caveat.variable, pinyonScript.variable)}
+      className={cn(styles.page, bodoniModa.variable, cormorantGaramond.variable, pinyonScript.variable)}
     >
       <PortfolioHero />
       <PortfolioProcess />

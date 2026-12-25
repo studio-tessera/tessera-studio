@@ -21,41 +21,192 @@
   overflow-x: clip;
 }
 
+/* Base reddish-maroon to black canvas */
 .heroBackdrop {
   background:
-    radial-gradient(ellipse 68% 66% at 50% 48%, rgb(122 31 43 / 0.36) 0%, rgb(58 13 20 / 0.56) 36%, rgb(11 7 8 / 0.96) 76%, #0b0708 100%),
-    linear-gradient(180deg, #1a070b 0%, #0b0708 100%);
+    radial-gradient(ellipse 72% 68% at 50% 48%, rgb(122 31 43 / 0.44) 0%, rgb(58 13 20 / 0.68) 38%, rgb(11 7 8 / 0.96) 76%, #0b0708 100%),
+    linear-gradient(180deg, #1b060a 0%, #0b0708 100%);
 }
 
-/* Soft circular dark aura behind the portrait matching the reference composition */
-.portraitAura {
-  background: radial-gradient(circle at 50% 46%, rgb(11 7 8 / 0.68) 0%, rgb(58 13 20 / 0.32) 48%, transparent 74%);
+/* Warm spotlight glow behind the model fading smoothly into black edges */
+.heroSpotlight {
+  background:
+    radial-gradient(ellipse 46% 58% at 50% 44%, rgb(217 188 140 / 0.14) 0%, rgb(122 31 43 / 0.26) 36%, rgb(58 13 20 / 0.18) 58%, transparent 80%);
 }
 
-/* Soft bottom fade only on mobile where the portrait stacks above the text */
-@media (max-width: 767px) {
+/* Slowly drifting silk-like light folds in deeper wine tones (transform + opacity only) */
+.silkFold {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+  border-radius: 50%;
+}
+
+.silkFoldOne {
+  top: -18%;
+  left: -14%;
+  width: 68%;
+  height: 118%;
+  background: linear-gradient(
+    118deg,
+    transparent 18%,
+    rgb(122 31 43 / 0.24) 44%,
+    rgb(156 46 60 / 0.14) 50%,
+    rgb(58 13 20 / 0.22) 56%,
+    transparent 82%
+  );
+  filter: blur(42px);
+  opacity: 0.72;
+  animation: silkDriftOne 28s ease-in-out infinite alternate;
+}
+
+.silkFoldTwo {
+  bottom: -24%;
+  right: -12%;
+  width: 72%;
+  height: 116%;
+  background: linear-gradient(
+    -116deg,
+    transparent 20%,
+    rgb(98 22 33 / 0.28) 46%,
+    rgb(122 31 43 / 0.16) 52%,
+    rgb(58 13 20 / 0.22) 59%,
+    transparent 84%
+  );
+  filter: blur(48px);
+  opacity: 0.65;
+  animation: silkDriftTwo 34s ease-in-out infinite alternate;
+}
+
+.silkFoldThree {
+  top: 8%;
+  left: 16%;
+  width: 68%;
+  height: 82%;
+  background: linear-gradient(
+    102deg,
+    transparent 24%,
+    rgb(122 31 43 / 0.18) 48%,
+    rgb(217 188 140 / 0.05) 52%,
+    rgb(58 13 20 / 0.14) 57%,
+    transparent 80%
+  );
+  filter: blur(50px);
+  opacity: 0.58;
+  animation: silkDriftThree 38s ease-in-out infinite alternate;
+}
+
+@keyframes silkDriftOne {
+  0% {
+    transform: translate3d(-3%, -2%, 0) rotate(-6deg) scale(1);
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(4%, 3%, 0) rotate(-2deg) scale(1.06);
+    opacity: 0.82;
+  }
+}
+
+@keyframes silkDriftTwo {
+  0% {
+    transform: translate3d(3%, 2%, 0) rotate(5deg) scale(1.04);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-4%, -3%, 0) rotate(1deg) scale(1);
+    opacity: 0.75;
+  }
+}
+
+@keyframes silkDriftThree {
+  0% {
+    transform: translate3d(-2%, 2%, 0) rotate(-3deg) scale(0.98);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(3%, -2%, 0) rotate(2deg) scale(1.05);
+    opacity: 0.65;
+  }
+}
+
+/* Fine diamond-shaped gold lattice echoing the Tessera emblem, masked strongest behind model */
+.diamondLattice {
+  mask-image: radial-gradient(ellipse 44% 58% at 50% 48%, #000 0%, rgb(0 0 0 / 0.78) 38%, rgb(0 0 0 / 0.22) 66%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 44% 58% at 50% 48%, #000 0%, rgb(0 0 0 / 0.78) 38%, rgb(0 0 0 / 0.22) 66%, transparent 88%);
+}
+
+/* Subtle film grain at ~4% opacity */
+.filmGrain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+}
+
+/* Soft bottom fade below lg where the portrait stacks above the text */
+@media (max-width: 1023px) {
   .portraitMobileFade {
     mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
     -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
   }
 }
 
-/* Monumental bold, wide display lettering matching Reference Image 1 (Anton) */
-.portfolioWord {
-  font-family: var(--font-portfolio-display), Impact, 'Arial Narrow', sans-serif;
-  color: var(--p-gold);
-  line-height: 0.86;
-  letter-spacing: 0.03em;
-  font-size: clamp(3.9rem, 19vw, 16.8rem);
-  font-weight: 400;
-  text-transform: uppercase;
-  white-space: nowrap;
+/* SVG PORTFOLIO heading in Bodoni Moda 800, uppercase, cream-gold */
+.portfolioSvg {
+  display: block;
+  width: 100%;
+  height: clamp(5.2rem, 23vw, 10.5rem);
+  overflow: visible;
   user-select: none;
 }
 
-/* Expressive brush calligraphy (Caveat) for tilted hero callout */
-.fontBrush {
-  font-family: var(--font-portfolio-brush), cursive;
+@media (min-width: 640px) {
+  .portfolioSvg {
+    height: clamp(8.5rem, 22vw, 14rem);
+  }
+}
+
+@media (min-width: 768px) {
+  .portfolioSvg {
+    height: clamp(11rem, 22vw, 16rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .portfolioSvg {
+    height: clamp(22rem, 28vw, 26.5rem);
+  }
+}
+
+@media (min-width: 1280px) {
+  .portfolioSvg {
+    height: clamp(24rem, 29.5vw, 28rem);
+  }
+}
+
+.portfolioSvgText {
+  font-family: var(--font-portfolio-bodoni), 'Bodoni Moda', Georgia, serif;
+  font-weight: 800;
+  font-size: 238px;
+  letter-spacing: 5.5px;
+  text-transform: uppercase;
+}
+
+/* Refined italic serif tagline (Cormorant Garamond, weight 500, no tilt) */
+.tagline {
+  font-family: var(--font-portfolio-cormorant), 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--p-gold);
+  text-shadow: 0 2px 20px rgb(11 7 8 / 0.92), 0 0 8px rgb(11 7 8 / 0.72);
+}
+
+/* Thin straight gold underline fading smoothly at the right end */
+.taglineRule {
+  height: 1px;
+  background: linear-gradient(90deg, #d9bc8c 0%, rgb(217 188 140 / 0.65) 55%, transparent 100%);
 }
 
 /* Luxury dip-pen calligraphy (Pinyon Script) for signature, motto & editorial accents */
@@ -63,29 +214,20 @@
   font-family: var(--font-portfolio-script), cursive;
 }
 
-/* Single slow gold shimmer sweep using transform + opacity only */
-.shimmerOverlay {
-  background: linear-gradient(
-    105deg,
-    transparent 20%,
-    rgb(241 230 210 / 0.42) 45%,
-    rgb(255 247 228 / 0.82) 50%,
-    rgb(241 230 210 / 0.42) 55%,
-    transparent 80%
-  );
-  mix-blend-mode: overlay;
-  transform: translateX(-115%);
+/* Single slow gold shimmer sweep clipped to the SVG letters (transform + opacity only) */
+.shimmerRect {
+  transform: translateX(-1100px);
   opacity: 0;
   will-change: transform, opacity;
 }
 
 .shimmerPlay {
-  animation: portfolioShimmerOnce 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: portfolioSvgShimmerOnce 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes portfolioShimmerOnce {
+@keyframes portfolioSvgShimmerOnce {
   0% {
-    transform: translateX(-115%);
+    transform: translateX(-320px);
     opacity: 0;
   }
   15% {
@@ -95,7 +237,7 @@
     opacity: 0.95;
   }
   100% {
-    transform: translateX(115%);
+    transform: translateX(1320px);
     opacity: 0;
   }
 }
@@ -136,8 +278,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shimmerPlay {
+  .shimmerPlay,
+  .silkFoldOne,
+  .silkFoldTwo,
+  .silkFoldThree {
     animation: none;
+  }
+  .shimmerPlay {
     opacity: 0;
   }
   .toolCard,

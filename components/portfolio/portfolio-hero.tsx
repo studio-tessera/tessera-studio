@@ -8,8 +8,6 @@ import { gsap, useGSAP, prefersReducedMotion } from '@/lib/gsap'
 import { cn } from '@/lib/utils'
 import styles from '@/app/portfolio/portfolio.module.css'
 
-const LETTERS = 'PORTFOLIO'.split('')
-
 const SPECIALITIES = [
   'Digital Design',
   'Website Development',
@@ -54,12 +52,11 @@ export function PortfolioHero() {
       }
 
       tl.from(
-        '[data-hero-letter]',
+        '[data-hero-heading]',
         {
-          yPercent: 112,
+          y: 34,
           opacity: 0,
-          duration: 0.9,
-          stagger: 0.045,
+          duration: 1.0,
           ease: 'power4.out',
         },
         '-=0.35',
@@ -72,12 +69,12 @@ export function PortfolioHero() {
             duration: 1.05,
             ease: 'power3.out',
           },
-          '-=0.55',
+          '-=0.6',
         )
         .from(
           '[data-hero-text]',
           {
-            y: 24,
+            y: 22,
             opacity: 0,
             duration: 0.85,
             stagger: 0.1,
@@ -85,11 +82,11 @@ export function PortfolioHero() {
           },
           '-=0.65',
         )
-        .call(() => setShimmerActive(true), [], '-=0.35')
+        .call(() => setShimmerActive(true), [], '-=0.3')
 
       if (wordParallaxRef.current) {
         gsap.to(wordParallaxRef.current, {
-          yPercent: 16,
+          yPercent: 14,
           ease: 'none',
           scrollTrigger: {
             trigger: heroRef.current,
@@ -129,8 +126,48 @@ export function PortfolioHero() {
         className="pointer-events-none fixed inset-0 z-[85] bg-[#3A0D14]"
       />
 
-      <div className="relative mx-auto flex max-w-[1440px] flex-col px-4 pb-0 pt-24 sm:px-6 md:px-10 md:pt-24">
-        {/* Top micro labels echoing reference layout */}
+      {/* Atmospheric hero background layers (maroon base, warm spotlight, drifting wine silk folds, Tessera diamond lattice, 4% film grain) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        {/* Drifting silk-like light folds in deeper wine tones */}
+        <div className={cn(styles.silkFold, styles.silkFoldOne)} />
+        <div className={cn(styles.silkFold, styles.silkFoldTwo)} />
+        <div className={cn(styles.silkFold, styles.silkFoldThree)} />
+
+        {/* Soft warm spotlight glow behind the model */}
+        <div className={cn('absolute inset-0', styles.heroSpotlight)} />
+
+        {/* Fine diamond-shaped gold lattice echoing the Tessera emblem (6-8% opacity, faded toward edges & text) */}
+        <svg
+          className={cn('absolute inset-0 h-full w-full', styles.diamondLattice)}
+          xmlns="http://www.w3.org/2000/svg"
+          width="100%"
+          height="100%"
+        >
+          <defs>
+            <pattern
+              id="tessera-hero-diamond-lattice"
+              width="56"
+              height="56"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d="M28 0 L56 28 L28 56 L0 28 Z"
+                fill="none"
+                stroke="#D9BC8C"
+                strokeWidth="0.75"
+                strokeOpacity="0.075"
+              />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#tessera-hero-diamond-lattice)" />
+        </svg>
+
+        {/* Subtle 4% film grain */}
+        <div className={cn('absolute inset-0', styles.filmGrain)} />
+      </div>
+
+      {/* Top micro labels echoing reference layout */}
+      <div className="relative z-20 mx-auto max-w-[1440px] px-4 pt-24 sm:px-6 md:px-10">
         <div
           data-hero-text
           className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D9BC8C]/15 pb-3 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-[#F1E6D2]/70"
@@ -138,151 +175,167 @@ export function PortfolioHero() {
           <span>Creative Web Design &amp; Development</span>
           <span>Tessera Studio / Portfolio</span>
         </div>
+      </div>
 
-        {/* Centerpiece stage: fits cleanly above the fold on 1440x900 with portrait flush bottom */}
-        <div className="relative mt-4 flex flex-col justify-end md:min-h-[600px] lg:min-h-[660px] xl:min-h-[690px]">
-          {/* Subtle atmospheric aura behind portrait and lettering */}
-          <div
+      {/* Centerpiece stage: full 95%-width SVG PORTFOLIO behind flush-bottom portrait */}
+      <div className="relative z-10 mt-1 flex flex-col justify-end lg:min-h-[675px] xl:min-h-[710px]">
+        {/* Full-bleed 95vw SVG PORTFOLIO heading in Bodoni Moda 800, starting right below top divider */}
+        <div
+          ref={wordParallaxRef}
+          data-hero-heading
+          className="relative z-10 mx-auto w-[95vw] pt-1 lg:absolute lg:inset-x-0 lg:top-1.5 lg:pt-0"
+        >
+          <h1 className="sr-only">PORTFOLIO</h1>
+          <svg
+            viewBox="0 0 1000 230"
+            preserveAspectRatio="none"
             aria-hidden="true"
-            className={cn(
-              'pointer-events-none absolute left-1/2 top-1/2 z-0 size-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full md:size-[640px] lg:size-[740px]',
-              styles.portraitAura,
-            )}
-          />
-
-          {/* Giant bold wide PORTFOLIO lettering (Anton) behind the portrait */}
-          <div
-            ref={wordParallaxRef}
-            className="relative z-10 flex w-full justify-center pt-1 md:absolute md:inset-x-0 md:top-2 md:pt-0"
+            className={styles.portfolioSvg}
           >
-            <div className="relative w-full overflow-hidden">
-              <h1
-                aria-label="Portfolio"
-                className={cn('flex w-full justify-between px-0.5 md:justify-center md:gap-x-[0.02em]', styles.portfolioWord)}
-              >
-                {LETTERS.map((letter, idx) => (
-                  <span key={`${letter}-${idx}`} className="inline-block overflow-hidden py-1">
-                    <span data-hero-letter className="inline-block will-change-transform">
-                      {letter}
-                    </span>
-                  </span>
-                ))}
-              </h1>
+            <defs>
+              <linearGradient id="portfolio-gold-shimmer" x1="0%" y1="0%" x2="100%" y2="12%">
+                <stop offset="0%" stopColor="#FFF7E4" stopOpacity="0" />
+                <stop offset="40%" stopColor="#F1E6D2" stopOpacity="0.4" />
+                <stop offset="50%" stopColor="#FFF7E4" stopOpacity="0.88" />
+                <stop offset="60%" stopColor="#F1E6D2" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="#FFF7E4" stopOpacity="0" />
+              </linearGradient>
+              <mask id="portfolio-text-mask">
+                <rect x="0" y="0" width="1000" height="230" fill="#000" />
+                <text
+                  x="500"
+                  y="204"
+                  textAnchor="middle"
+                  textLength="994"
+                  lengthAdjust="spacingAndGlyphs"
+                  fill="#fff"
+                  className={styles.portfolioSvgText}
+                >
+                  PORTFOLIO
+                </text>
+              </mask>
+            </defs>
 
-              {/* Slow gold shimmer passing once across the headline */}
+            {/* Primary Bodoni Moda 800 cream-gold lettering */}
+            <text
+              x="500"
+              y="204"
+              textAnchor="middle"
+              textLength="994"
+              lengthAdjust="spacingAndGlyphs"
+              fill="#D9BC8C"
+              className={styles.portfolioSvgText}
+            >
+              PORTFOLIO
+            </text>
+
+            {/* Slow gold shimmer pass masked strictly to the letterforms */}
+            <g mask="url(#portfolio-text-mask)">
+              <rect
+                x="0"
+                y="0"
+                width="300"
+                height="230"
+                fill="url(#portfolio-gold-shimmer)"
+                className={cn(styles.shimmerRect, shimmerActive && styles.shimmerPlay)}
+              />
+            </g>
+          </svg>
+        </div>
+
+        {/* Flush bottom portrait (Image 2 cutout, positioned so head/hair overlap middle letters while F stays legible) */}
+        <div className="pointer-events-none relative z-20 mx-auto -mt-[12vw] flex w-[76vw] max-w-[330px] justify-center sm:-mt-[11vw] sm:w-[56vw] sm:max-w-[380px] md:-mt-[10vw] md:max-w-[410px] lg:absolute lg:bottom-0 lg:left-1/2 lg:mt-0 lg:h-[590px] lg:w-auto lg:max-w-none lg:-translate-x-1/2 xl:h-[625px]">
+          <div
+            ref={portraitParallaxRef}
+            data-hero-portrait
+            className={cn('h-full w-full will-change-transform lg:w-auto', styles.portraitMobileFade)}
+          >
+            <Image
+              src="/images/portfolio-hero-portrait.png"
+              alt="Tamanna Prakash, Founder and Creative Director of Tessera Studio"
+              width={595}
+              height={957}
+              priority
+              className="block h-auto w-full select-none object-contain object-bottom lg:h-full lg:w-auto"
+            />
+          </div>
+        </div>
+
+        {/* Left & Right flanking text blocks (clean 2-col below portrait on tablet, flanking overlay on lg+) */}
+        <div className="relative z-30 mx-auto mt-6 grid w-full max-w-[1440px] grid-cols-1 items-start gap-8 px-4 pb-8 sm:grid-cols-2 sm:px-6 md:px-10 lg:mt-0 lg:grid-cols-12 lg:items-end lg:gap-6 lg:pb-10">
+          {/* Left: Cormorant Garamond italic 500 tagline (3 lines, no tilt, straight fading gold rule) + Start a project CTA */}
+          <div
+            data-hero-text
+            className="flex flex-col items-start gap-5 lg:col-span-4"
+          >
+            <div className="relative">
+              <p
+                className={cn(
+                  styles.tagline,
+                  'text-[2.25rem] sm:text-[2.45rem] lg:text-[2.85rem]',
+                )}
+              >
+                <span className="block whitespace-nowrap">We design digital</span>
+                <span className="block whitespace-nowrap">experiences that</span>
+                <span className="block whitespace-nowrap">leave a mark.</span>
+              </p>
               <span
                 aria-hidden="true"
-                className={cn(
-                  'pointer-events-none absolute inset-0',
-                  styles.shimmerOverlay,
-                  shimmerActive && styles.shimmerPlay,
-                )}
+                className={cn('mt-3 block w-48 sm:w-56', styles.taglineRule)}
               />
             </div>
-          </div>
 
-          {/* Flush bottom portrait (Image 2 cutout, constrained cleanly below navbar & above fold) */}
-          <div className="pointer-events-none relative z-20 mx-auto -mt-10 flex w-[74vw] max-w-[320px] justify-center sm:w-[60vw] sm:max-w-[360px] md:absolute md:bottom-0 md:left-1/2 md:mt-0 md:h-[520px] md:w-auto md:max-w-none md:-translate-x-1/2 lg:h-[585px] xl:h-[615px]">
-            <div
-              ref={portraitParallaxRef}
-              data-hero-portrait
-              className={cn('h-full w-full will-change-transform md:w-auto', styles.portraitMobileFade)}
+            <Link
+              href="/contact"
+              className="group inline-flex items-center gap-3 whitespace-nowrap border border-[#D9BC8C] bg-[#D9BC8C] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#0B0708] transition-colors duration-300 hover:bg-[#F1E6D2]"
             >
-              <Image
-                src="/images/portfolio-hero-portrait.png"
-                alt="Tamanna Prakash, Founder and Creative Director of Tessera Studio"
-                width={595}
-                height={957}
-                priority
-                className="block h-auto w-full select-none object-contain object-bottom md:h-full md:w-auto"
+              <span>Start a project</span>
+              <ArrowUpRight
+                className="size-4 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                aria-hidden="true"
               />
-            </div>
+            </Link>
           </div>
 
-          {/* Left & Right flanking text blocks aligned cleanly over lower hero space like ref image */}
-          <div className="relative z-30 mt-6 grid grid-cols-1 items-end gap-8 pb-8 md:mt-0 md:grid-cols-12 md:gap-6 md:pb-10">
-            {/* Left: Tilted brush calligraphy tagline + Start a project CTA */}
-            <div
-              data-hero-text
-              className="flex flex-col items-start gap-5 md:col-span-4 lg:col-span-4"
-            >
-              <div className="relative -rotate-3 md:-rotate-6 md:pb-1">
-                <p
+          {/* Right: Name (Pinyon Script), Role, Bio, Working worldwide (NO city) */}
+          <div
+            data-hero-text
+            className="flex flex-col items-start gap-4 sm:items-end sm:text-right lg:col-span-4 lg:col-start-9"
+          >
+            <div className="flex flex-col sm:items-end">
+              <div className="flex items-center gap-2.5">
+                <h2
                   className={cn(
-                    styles.fontBrush,
-                    'max-w-[14ch] text-balance text-4xl font-semibold leading-[0.94] tracking-tight text-[#D9BC8C] sm:text-5xl lg:text-[3.35rem]',
+                    styles.fontCalligraphy,
+                    'whitespace-nowrap text-[2.6rem] leading-[0.92] text-[#D9BC8C] sm:text-[2.85rem] md:text-[3.2rem] lg:text-[3.6rem]',
                   )}
                 >
-                  We design digital experiences that leave a mark.
-                </p>
-                {/* Delicate brush underline accent */}
+                  Tamanna Prakash
+                </h2>
                 <svg
-                  viewBox="0 0 220 14"
+                  viewBox="0 0 24 24"
                   aria-hidden="true"
-                  className="mt-1.5 h-3 w-44 text-[#D9BC8C]/65"
+                  className="hidden size-5 shrink-0 text-[#D9BC8C] lg:block"
                   fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
                 >
-                  <path
-                    d="M3 10.5C58 3.5 138 2 217 7.5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
+                  <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1" />
                 </svg>
               </div>
-
-              <Link
-                href="/contact"
-                className="group inline-flex items-center gap-3 border border-[#D9BC8C] bg-[#D9BC8C] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#0B0708] transition-colors duration-300 hover:bg-[#F1E6D2]"
-              >
-                <span>Start a project</span>
-                <ArrowUpRight
-                  className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>
-
-            {/* Right: Name (calligraphy signature), Role, Bio, Working worldwide (NO city) */}
-            <div
-              data-hero-text
-              className="flex flex-col items-start gap-4 md:col-span-4 md:col-start-9 md:items-end md:text-right"
-            >
-              <div className="flex flex-col md:items-end">
-                <div className="flex items-center gap-2.5">
-                  <h2
-                    className={cn(
-                      styles.fontCalligraphy,
-                      'text-5xl leading-[0.92] text-[#D9BC8C] sm:text-[3.2rem] lg:text-[3.6rem]',
-                    )}
-                  >
-                    Tamanna Prakash
-                  </h2>
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    className="hidden size-5 shrink-0 text-[#D9BC8C] md:block"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                  >
-                    <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1" />
-                  </svg>
-                </div>
-                <p className="mt-2 font-mono text-[0.6875rem] uppercase tracking-[0.15em] text-[#F1E6D2]/80">
-                  Founder &amp; Creative Director, Tessera Studio
-                </p>
-              </div>
-
-              <p className="max-w-xs text-pretty text-sm leading-relaxed text-[#F1E6D2]/80">
-                A creative mind with an interest in design, technology, and digital experiences. I founded Tessera Studio to transform ideas into thoughtfully crafted digital spaces, blending creativity, functionality, and attention to detail.
-              </p>
-
-              <p className="inline-flex items-center gap-2 border-t border-[#D9BC8C]/25 pt-3 font-mono text-[0.6875rem] uppercase tracking-[0.15em] text-[#D9BC8C]">
-                <Globe className="size-3.5" aria-hidden="true" />
-                <span>Working worldwide</span>
+              <p className="mt-2 font-mono text-[0.6875rem] uppercase tracking-[0.15em] text-[#F1E6D2]/80">
+                Founder &amp; Creative Director, Tessera Studio
               </p>
             </div>
+
+            <p className="max-w-xs text-pretty text-sm leading-relaxed text-[#F1E6D2]/80">
+              A creative mind with an interest in design, technology, and digital experiences. I founded Tessera Studio to transform ideas into thoughtfully crafted digital spaces, blending creativity, functionality, and attention to detail.
+            </p>
+
+            <p className="inline-flex items-center gap-2 border-t border-[#D9BC8C]/25 pt-3 font-mono text-[0.6875rem] uppercase tracking-[0.15em] text-[#D9BC8C]">
+              <Globe className="size-3.5" aria-hidden="true" />
+              <span>Working worldwide</span>
+            </p>
           </div>
         </div>
       </div>
