@@ -276,28 +276,11 @@ export function PortfolioHero() {
 
         {/* Left & Right flanking text blocks (clean 2-col below portrait on tablet, flanking overlay on lg+) */}
         <div className="relative z-30 mx-auto mt-6 grid w-full max-w-[1440px] grid-cols-1 items-start gap-8 px-4 pb-8 sm:grid-cols-2 sm:px-6 md:px-10 lg:mt-0 lg:grid-cols-12 lg:items-end lg:gap-6 lg:pb-6">
-          {/* Left: Pinyon Script calligraphy tagline (3 lines, no tilt, straight fading gold rule) + Start a project CTA */}
+          {/* Left: Start a project CTA */}
           <div
             data-hero-text
             className="flex flex-col items-start gap-4 lg:col-span-4"
           >
-            <div className="relative">
-              <p
-                className={cn(
-                  styles.tagline,
-                  'text-[2.45rem] sm:text-[2.65rem] lg:text-[2.9rem]',
-                )}
-              >
-                <span className="block whitespace-nowrap">We design digital</span>
-                <span className="block whitespace-nowrap">experiences that</span>
-                <span className="block whitespace-nowrap">leave a mark.</span>
-              </p>
-              <span
-                aria-hidden="true"
-                className={cn('mt-2.5 block w-48 sm:w-56', styles.taglineRule)}
-              />
-            </div>
-
             <Link
               href="/contact"
               className="group inline-flex items-center gap-3 whitespace-nowrap border border-[#D9BC8C] bg-[#D9BC8C] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#0B0708] transition-colors duration-300 hover:bg-[#F1E6D2]"
