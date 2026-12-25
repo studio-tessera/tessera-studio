@@ -152,7 +152,14 @@
   }
 }
 
-/* SVG PORTFOLIO heading in ultra-bold Bodoni Moda 900, uppercase, cream-gold */
+/* Soft vignette blending the painterly color-splash image seamlessly into #0B0708 edges */
+.splashVignette {
+  background:
+    radial-gradient(ellipse 78% 76% at 50% 48%, transparent 32%, rgb(11 7 8 / 0.48) 72%, #0b0708 100%),
+    linear-gradient(180deg, rgb(11 7 8 / 0.55) 0%, transparent 18%, transparent 78%, rgb(11 7 8 / 0.85) 100%);
+}
+
+/* SVG PORTFOLIO heading in ultra-bold condensed Anton matching reference image */
 .portfolioSvg {
   display: block;
   width: 100%;
@@ -186,15 +193,18 @@
 }
 
 .portfolioSvgText {
-  font-family: var(--font-portfolio-bodoni), 'Bodoni Moda', Georgia, serif;
-  font-weight: 900;
-  font-size: 242px;
-  letter-spacing: -1px;
+  font-family: var(--font-portfolio-display), 'Anton', Impact, sans-serif;
+  font-weight: 400;
+  font-size: 246px;
+  letter-spacing: 1px;
   text-transform: uppercase;
-  stroke-width: 13px;
-  stroke-linejoin: miter;
-  stroke-miterlimit: 2;
+  stroke-width: 2px;
+  stroke-linejoin: round;
   paint-order: stroke fill;
+}
+
+.portfolioSvgShadow {
+  filter: drop-shadow(-4px 6px 12px rgb(11 7 8 / 0.62));
 }
 
 /* Calligraphy tagline (Pinyon Script, no tilt) */
@@ -204,7 +214,7 @@
   font-weight: 400;
   line-height: 1.06;
   color: var(--p-gold);
-  text-shadow: 0 2px 20px rgb(11 7 8 / 0.92), 0 0 8px rgb(11 7 8 / 0.72);
+  text-shadow: 0 2px 22px rgb(11 7 8 / 0.96), 0 0 10px rgb(11 7 8 / 0.85);
 }
 
 /* Thin straight gold underline fading smoothly at the right end */

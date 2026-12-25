@@ -126,8 +126,19 @@ export function PortfolioHero() {
         className="pointer-events-none fixed inset-0 z-[85] bg-[#3A0D14]"
       />
 
-      {/* Atmospheric hero background layers (maroon base, warm spotlight, drifting wine silk folds, Tessera diamond lattice, 4% film grain) */}
+      {/* Atmospheric hero background layers (painterly color splash, maroon spotlight, drifting wine silk folds, Tessera diamond lattice, 4% film grain) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        {/* Painterly dry-brush color splash complementing maroon, black, and antique gold */}
+        <Image
+          src="/images/portfolio-hero-splash.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center opacity-88"
+        />
+        <div className={cn('absolute inset-0', styles.splashVignette)} />
+
         {/* Drifting silk-like light folds in deeper wine tones */}
         <div className={cn(styles.silkFold, styles.silkFoldOne)} />
         <div className={cn(styles.silkFold, styles.silkFoldTwo)} />
@@ -155,7 +166,7 @@ export function PortfolioHero() {
                 fill="none"
                 stroke="#D9BC8C"
                 strokeWidth="0.75"
-                strokeOpacity="0.075"
+                strokeOpacity="0.065"
               />
             </pattern>
           </defs>
@@ -179,7 +190,7 @@ export function PortfolioHero() {
 
       {/* Centerpiece stage: full 95%-width SVG PORTFOLIO behind flush-bottom portrait */}
       <div className="relative z-10 mt-1 flex flex-col justify-end lg:min-h-[705px] xl:min-h-[740px]">
-        {/* Full-bleed 95vw SVG PORTFOLIO heading in ultra-bold Bodoni Moda 900, starting right below top divider */}
+        {/* Full-bleed 95vw SVG PORTFOLIO heading in ultra-bold Anton matching reference image */}
         <div
           ref={wordParallaxRef}
           data-hero-heading
@@ -190,7 +201,7 @@ export function PortfolioHero() {
             viewBox="0 0 1000 230"
             preserveAspectRatio="none"
             aria-hidden="true"
-            className={styles.portfolioSvg}
+            className={cn(styles.portfolioSvg, styles.portfolioSvgShadow)}
           >
             <defs>
               <linearGradient id="portfolio-gold-shimmer" x1="0%" y1="0%" x2="100%" y2="12%">
@@ -204,9 +215,9 @@ export function PortfolioHero() {
                 <rect x="0" y="0" width="1000" height="230" fill="#000" />
                 <text
                   x="500"
-                  y="200"
+                  y="206"
                   textAnchor="middle"
-                  textLength="984"
+                  textLength="992"
                   lengthAdjust="spacingAndGlyphs"
                   fill="#fff"
                   stroke="#fff"
@@ -217,12 +228,12 @@ export function PortfolioHero() {
               </mask>
             </defs>
 
-            {/* Primary ultra-bold Bodoni Moda 900 cream-gold lettering */}
+            {/* Primary ultra-bold Anton cream-gold lettering */}
             <text
               x="500"
-              y="200"
+              y="206"
               textAnchor="middle"
-              textLength="984"
+              textLength="992"
               lengthAdjust="spacingAndGlyphs"
               fill="#D9BC8C"
               stroke="#D9BC8C"

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Bodoni_Moda, Pinyon_Script } from 'next/font/google'
+import { Anton, Pinyon_Script } from 'next/font/google'
 import { PortfolioHero } from '@/components/portfolio/portfolio-hero'
 import { PortfolioProcess } from '@/components/portfolio/portfolio-process'
 import { PortfolioTools } from '@/components/portfolio/portfolio-tools'
@@ -8,10 +8,10 @@ import { PortfolioClosingCta } from '@/components/portfolio/portfolio-closing-ct
 import { cn } from '@/lib/utils'
 import styles from './portfolio.module.css'
 
-const bodoniModa = Bodoni_Moda({
+const anton = Anton({
   subsets: ['latin'],
-  weight: '900',
-  variable: '--font-portfolio-bodoni',
+  weight: '400',
+  variable: '--font-portfolio-display',
 })
 
 const pinyonScript = Pinyon_Script({
@@ -29,7 +29,7 @@ export default function PortfolioPage() {
   return (
     <main
       id="main"
-      className={cn(styles.page, bodoniModa.variable, pinyonScript.variable)}
+      className={cn(styles.page, anton.variable, pinyonScript.variable)}
     >
       <PortfolioHero />
       <PortfolioProcess />
