@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Bodoni_Moda, Cormorant_Garamond, Pinyon_Script } from 'next/font/google'
+import { Bodoni_Moda, Pinyon_Script } from 'next/font/google'
 import { PortfolioHero } from '@/components/portfolio/portfolio-hero'
 import { PortfolioProcess } from '@/components/portfolio/portfolio-process'
 import { PortfolioTools } from '@/components/portfolio/portfolio-tools'
@@ -10,15 +10,8 @@ import styles from './portfolio.module.css'
 
 const bodoniModa = Bodoni_Moda({
   subsets: ['latin'],
-  weight: '800',
+  weight: '900',
   variable: '--font-portfolio-bodoni',
-})
-
-const cormorantGaramond = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: '500',
-  style: 'italic',
-  variable: '--font-portfolio-cormorant',
 })
 
 const pinyonScript = Pinyon_Script({
@@ -36,7 +29,7 @@ export default function PortfolioPage() {
   return (
     <main
       id="main"
-      className={cn(styles.page, bodoniModa.variable, cormorantGaramond.variable, pinyonScript.variable)}
+      className={cn(styles.page, bodoniModa.variable, pinyonScript.variable)}
     >
       <PortfolioHero />
       <PortfolioProcess />

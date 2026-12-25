@@ -152,53 +152,57 @@
   }
 }
 
-/* SVG PORTFOLIO heading in Bodoni Moda 800, uppercase, cream-gold */
+/* SVG PORTFOLIO heading in ultra-bold Bodoni Moda 900, uppercase, cream-gold */
 .portfolioSvg {
   display: block;
   width: 100%;
-  height: clamp(5.2rem, 23vw, 10.5rem);
+  height: clamp(6.2rem, 26vw, 11.5rem);
   overflow: visible;
   user-select: none;
 }
 
 @media (min-width: 640px) {
   .portfolioSvg {
-    height: clamp(8.5rem, 22vw, 14rem);
+    height: clamp(9.5rem, 25vw, 15.5rem);
   }
 }
 
 @media (min-width: 768px) {
   .portfolioSvg {
-    height: clamp(11rem, 22vw, 16rem);
+    height: clamp(12.5rem, 25vw, 18rem);
   }
 }
 
 @media (min-width: 1024px) {
   .portfolioSvg {
-    height: clamp(22rem, 28vw, 26.5rem);
+    height: clamp(24.5rem, 32vw, 29.5rem);
   }
 }
 
 @media (min-width: 1280px) {
   .portfolioSvg {
-    height: clamp(24rem, 29.5vw, 28rem);
+    height: clamp(26.5rem, 33.2vw, 31.2rem);
   }
 }
 
 .portfolioSvgText {
   font-family: var(--font-portfolio-bodoni), 'Bodoni Moda', Georgia, serif;
-  font-weight: 800;
-  font-size: 238px;
-  letter-spacing: 5.5px;
+  font-weight: 900;
+  font-size: 242px;
+  letter-spacing: -1px;
   text-transform: uppercase;
+  stroke-width: 13px;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 2;
+  paint-order: stroke fill;
 }
 
-/* Refined italic serif tagline (Cormorant Garamond, weight 500, no tilt) */
+/* Calligraphy tagline (Pinyon Script, no tilt) */
 .tagline {
-  font-family: var(--font-portfolio-cormorant), 'Cormorant Garamond', Georgia, serif;
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1.05;
+  font-family: var(--font-portfolio-script), cursive;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.06;
   color: var(--p-gold);
   text-shadow: 0 2px 20px rgb(11 7 8 / 0.92), 0 0 8px rgb(11 7 8 / 0.72);
 }
