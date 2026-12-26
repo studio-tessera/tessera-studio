@@ -5,7 +5,7 @@ import { CtaLink, SectionLabel } from '@/components/ui/cta-link'
 
 export function StudioIntro() {
   return (
-    <section className="env-portfolio bg-background text-foreground">
+    <section className="relative bg-transparent text-porcelain">
       <div className="mx-auto grid max-w-7xl gap-14 px-6 py-28 md:grid-cols-12 md:px-10 md:py-40">
         <div className="flex flex-col gap-10 md:col-span-7">
           <SectionLabel>The studio</SectionLabel>

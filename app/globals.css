@@ -223,10 +223,33 @@
   animation: drift 2.4s ease-in-out infinite;
 }
 
+@keyframes clockwork-spin-cw {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(0, 0, 0) rotate(360deg); }
+}
+@keyframes clockwork-spin-ccw {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(0, 0, 0) rotate(-360deg); }
+}
+.clockwork-cw {
+  animation: clockwork-spin-cw 180s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.clockwork-ccw {
+  animation: clockwork-spin-ccw 180s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+  .clockwork-cw,
+  .clockwork-ccw {
+    animation: none !important;
   }
 }
