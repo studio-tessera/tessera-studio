@@ -8,6 +8,8 @@
   --font-sans: var(--font-manrope), 'Manrope', system-ui, sans-serif;
   --font-serif: var(--font-instrument), 'Instrument Serif', Georgia, serif;
   --font-mono: var(--font-plex-mono), 'IBM Plex Mono', ui-monospace, monospace;
+  --font-luxury: var(--font-cinzel), 'Cinzel', 'Cormorant Garamond', 'Didot', 'Bodoni MT', Georgia, serif;
+  --font-luxury-sans: var(--font-montserrat), 'Montserrat', 'Inter', system-ui, sans-serif;
 
   --color-obsidian: #11110f;
   --color-porcelain: #eae3d7;
@@ -223,6 +225,14 @@
   animation: drift 2.4s ease-in-out infinite;
 }
 
+/* Champagne gold-to-warm-ivory gradient clipped per word for SplitReveal */
+.studio-gold-headline .split-word {
+  background-image: linear-gradient(180deg, #f5e6c8 0%, #ead29e 46%, #c5a059 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
 @keyframes clockwork-spin-cw {
   from { transform: translate3d(0, 0, 0) rotate(0deg); }
   to { transform: translate3d(0, 0, 0) rotate(360deg); }
@@ -232,12 +242,20 @@
   to { transform: translate3d(0, 0, 0) rotate(-360deg); }
 }
 .clockwork-cw {
-  animation: clockwork-spin-cw 180s linear infinite;
+  animation-name: clockwork-spin-cw;
+  animation-duration: 24s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  transform-origin: center center;
   will-change: transform;
   backface-visibility: hidden;
 }
 .clockwork-ccw {
-  animation: clockwork-spin-ccw 180s linear infinite;
+  animation-name: clockwork-spin-ccw;
+  animation-duration: 24s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  transform-origin: center center;
   will-change: transform;
   backface-visibility: hidden;
 }

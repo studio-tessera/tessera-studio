@@ -1,41 +1,38 @@
 import { SplitReveal } from '@/components/motion/split-reveal'
 import { Reveal } from '@/components/motion/reveal'
-import { ParallaxImage } from '@/components/motion/parallax-image'
 import { CtaLink, SectionLabel } from '@/components/ui/cta-link'
+import { StudioClockworkFrame } from '@/components/home/noir-clockwork-background'
 
 export function StudioIntro() {
   return (
-    <section className="relative bg-transparent text-porcelain">
-      <div className="mx-auto grid max-w-7xl gap-14 px-6 py-28 md:grid-cols-12 md:px-10 md:py-40">
-        <div className="flex flex-col gap-10 md:col-span-7">
-          <SectionLabel>The studio</SectionLabel>
-          <SplitReveal
-            text={'We make\ndigital matter.'}
-            className="font-serif text-6xl leading-[0.92] tracking-tight md:text-8xl lg:text-[8.5rem]"
-          />
-          <Reveal className="flex flex-col gap-8 md:ml-[30%]">
-            <p className="max-w-md text-pretty text-lg leading-relaxed text-muted-foreground">
-              Tessera is an independent creative studio focused on building thoughtful, visually distinctive and
-              functional websites. We bring together design, storytelling and development to create digital experiences
-              that communicate a brand&apos;s identity.
-            </p>
-            <CtaLink href="/studio" variant="text" className="w-fit">
-              Discover the Studio
-            </CtaLink>
-          </Reveal>
-        </div>
-        <div className="flex flex-col gap-4 md:col-span-5 md:pt-24">
-          <ParallaxImage
-            src="/images/geometry-porcelain.webp"
-            alt="Abstract porcelain and brass geometric forms casting soft shadows"
-            className="aspect-[4/5] w-full"
-            sizes="(min-width: 768px) 40vw, 100vw"
-          />
-          <p className="label-mono flex justify-between text-muted-foreground">
-            <span>Study in form</span>
-            <span>Fig. 01</span>
+    <section className="relative flex min-h-[90svh] items-center justify-center bg-transparent text-porcelain overflow-visible">
+      <StudioClockworkFrame />
+
+      <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-6 py-36 text-center md:px-10 md:py-48">
+        <Reveal y={20} className="mb-8 flex justify-center">
+          <SectionLabel className="justify-center text-[#DFC488] tracking-[0.26em]">The studio</SectionLabel>
+        </Reveal>
+
+        <SplitReveal
+          text={'We make\ndigital matter.'}
+          className="studio-gold-headline font-luxury text-center text-3xl font-medium uppercase leading-[1.22] tracking-[0.12em] sm:text-4xl md:text-[3.05rem] md:tracking-[0.15em] lg:text-[4.35rem] lg:tracking-[0.17em]"
+        />
+
+        <Reveal delay={0.12} className="mt-10 flex flex-col items-center gap-10">
+          <p className="font-luxury-sans max-w-[580px] text-pretty text-center text-sm font-light leading-[1.9] tracking-[0.06em] text-[#D8D4CC] md:text-[0.95rem]">
+            Tessera is an independent creative studio focused on building thoughtful, visually distinctive and
+            functional websites. We bring together design, storytelling and development to create digital experiences
+            that communicate a brand&apos;s identity.
           </p>
-        </div>
+
+          <CtaLink
+            href="/studio"
+            variant="outline"
+            className="w-fit border-[#C5A059]/55 text-[#F5E6C8] tracking-[0.22em] hover:border-[#D4AF37] hover:bg-[#C5A059]/12 hover:text-[#F5E6C8]"
+          >
+            Discover the Studio
+          </CtaLink>
+        </Reveal>
       </div>
     </section>
   )

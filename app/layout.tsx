@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Instrument_Serif, Manrope, IBM_Plex_Mono } from 'next/font/google'
+import { Instrument_Serif, Manrope, IBM_Plex_Mono, Cinzel, Montserrat } from 'next/font/google'
 import { SiteNav } from '@/components/layout/site-nav'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { Loader } from '@/components/layout/loader'
@@ -12,6 +12,8 @@ import './globals.css'
 const instrument = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-instrument' })
 const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope' })
 const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-plex-mono' })
+const cinzel = Cinzel({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-cinzel' })
+const montserrat = Montserrat({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-montserrat' })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -38,7 +40,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-GB" className={`${instrument.variable} ${manrope.variable} ${plexMono.variable} bg-background`}>
+    <html
+      lang="en-GB"
+      className={`${instrument.variable} ${manrope.variable} ${plexMono.variable} ${cinzel.variable} ${montserrat.variable} bg-background`}
+    >
       <body className="antialiased">
         <a
           href="#main"

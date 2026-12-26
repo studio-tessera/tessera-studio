@@ -12,16 +12,15 @@ function pt(r: number, angleDeg: number): [string, string] {
 }
 
 /**
- * Generates an involute-inspired mechanical watch gear contour (deterministic
- * rounding so SSR HTML and client hydration match byte-for-byte).
+ * Involute-inspired machined gear tooth contour (deterministic rounding for
+ * byte-for-byte SSR/client hydration parity).
  */
 function buildGearPath(
   teeth: number,
   outerR: number,
   rootR: number,
-  baseSpanRatio = 0.56,
+  baseSpanRatio = 0.58,
   tipSpanRatio = 0.34,
-  skewDeg = 0,
 ): string {
   const pitch = 360 / teeth
   const halfBase = (pitch * baseSpanRatio) / 2
@@ -33,8 +32,8 @@ function buildGearPath(
     const center = i * pitch - 90
     const rootStart = center - pitch / 2
     const flankStart = center - halfBase
-    const tipStart = center - halfTip + skewDeg
-    const tipEnd = center + halfTip + skewDeg
+    const tipStart = center - halfTip
+    const tipEnd = center + halfTip
     const flankEnd = center + halfBase
     const rootEnd = center + pitch / 2
 
@@ -60,19 +59,17 @@ function buildGearPath(
   return parts.join('')
 }
 
-/**
- * Generates an asymmetric Swiss anchor / club-tooth escapement wheel profile.
- */
+/** Asymmetric Swiss anchor / club-tooth escapement wheel profile. */
 function buildEscapeWheelPath(teeth: number, outerR: number, rootR: number): string {
   const pitch = 360 / teeth
   const parts: string[] = []
   for (let i = 0; i < teeth; i++) {
     const a = i * pitch - 90
     const [rx0, ry0] = pt(rootR, a)
-    const [mx, my] = pt(rootR + (outerR - rootR) * 0.55, a + pitch * 0.14)
+    const [mx, my] = pt(rootR + (outerR - rootR) * 0.56, a + pitch * 0.14)
     const [tx0, ty0] = pt(outerR, a + pitch * 0.42)
-    const [tx1, ty1] = pt(outerR - 4, a + pitch * 0.52)
-    const [bx, by] = pt(rootR + (outerR - rootR) * 0.35, a + pitch * 0.36)
+    const [tx1, ty1] = pt(outerR - 4, a + pitch * 0.54)
+    const [bx, by] = pt(rootR + (outerR - rootR) * 0.36, a + pitch * 0.36)
     const [rx1, ry1] = pt(rootR, a + pitch * 0.58)
     const [rx2, ry2] = pt(rootR, a + pitch)
 
@@ -86,16 +83,14 @@ function buildEscapeWheelPath(teeth: number, outerR: number, rootR: number): str
   return parts.join('')
 }
 
-/**
- * Generates a fine-toothed asymmetric ratchet / mainspring wheel contour.
- */
+/** Fine-toothed asymmetric ratchet / mainspring wheel contour. */
 function buildRatchetPath(teeth: number, outerR: number, rootR: number): string {
   const pitch = 360 / teeth
   const parts: string[] = []
   for (let i = 0; i < teeth; i++) {
     const a = i * pitch - 90
     const [x0, y0] = pt(rootR, a)
-    const [x1, y1] = pt(outerR, a + pitch * 0.18)
+    const [x1, y1] = pt(outerR, a + pitch * 0.16)
     const [x2, y2] = pt(outerR, a + pitch * 0.28)
     const [x3, y3] = pt(rootR, a + pitch * 0.92)
     const [x4, y4] = pt(rootR, a + pitch)
@@ -110,10 +105,7 @@ function buildRatchetPath(teeth: number, outerR: number, rootR: number): string 
   return parts.join('')
 }
 
-/**
- * Generates a single compound SVG path representing sector spoke cutouts
- * using the `evenodd` fill rule so wheels read as precision-skeletonized.
- */
+/** Compound SVG path for skeletonized sector cutouts (evenodd fill-rule). */
 function buildSpokeCutouts(
   spokes: number,
   innerR: number,
@@ -127,8 +119,7 @@ function buildSpokeCutouts(
   for (let i = 0; i < spokes; i++) {
     const aStart = i * sector - 90 + halfSpoke
     const aEnd = (i + 1) * sector - 90 - halfSpoke
-    // Slight angular inset on inner radius so spoke arms have parallel visual thickness
-    const innerPad = (spokeAngularWidthDeg * (outerR / innerR - 1)) * 0.36
+    const innerPad = spokeAngularWidthDeg * (outerR / innerR - 1) * 0.34
     const aInStart = aStart + innerPad
     const aInEnd = aEnd - innerPad
     if (aInEnd <= aInStart + 2) continue
@@ -147,9 +138,6 @@ function buildSpokeCutouts(
   return parts.join('')
 }
 
-/**
- * Builds concentric tick mark line coordinates for hairline escapement rings.
- */
 function buildTicks(
   count: number,
   outerR: number,
@@ -178,9 +166,9 @@ function buildScrewPositions(count: number, r: number, offsetDeg = 0) {
   return screws
 }
 
-type WheelProps = {
+type Gear3DProps = {
   id: string
-  variant: 'matte-gold-rim' | 'antique-gold'
+  variant: 'obsidian-gold' | 'antique-gold' | 'charcoal-brass'
   kind?: 'standard' | 'ratchet' | 'escape'
   teeth: number
   spokes: number
@@ -190,25 +178,30 @@ type WheelProps = {
   hubR?: number
   centerHoleR?: number
   spokeWidthDeg?: number
-  withTicks?: boolean
   withScrews?: boolean
 }
 
-function GearSvg({
+/**
+ * Multi-layered 3D-style SVG watch gear assembly:
+ * - Offset dark cast shadow for stacked physical depth (zero expensive blur filter)
+ * - Brushed antique-gold beveled tooth ring (#C5A059 / #D4AF37 / #F4E0A4)
+ * - Recessed matte-obsidian / charcoal inner spokes with chamfered brass edges
+ * - Slotted watchmaker rim screws and radial-lit 3D cap-jewel arbor hub
+ */
+function GearSvg3D({
   id,
   variant,
   kind = 'standard',
   teeth,
   spokes,
-  outerR = 236,
-  rootR = 212,
-  rimInnerR = 178,
-  hubR = 68,
-  centerHoleR = 24,
-  spokeWidthDeg = 13,
-  withTicks = true,
+  outerR = 238,
+  rootR = 208,
+  rimInnerR = 172,
+  hubR = 72,
+  centerHoleR = 22,
+  spokeWidthDeg = 14,
   withScrews = true,
-}: WheelProps) {
+}: Gear3DProps) {
   const outerPath =
     kind === 'ratchet'
       ? buildRatchetPath(teeth, outerR, rootR)
@@ -217,140 +210,120 @@ function GearSvg({
         : buildGearPath(teeth, outerR, rootR)
 
   const cutoutPath = buildSpokeCutouts(spokes, hubR + 8, rimInnerR, spokeWidthDeg)
-  const compoundPath = `${outerPath}${cutoutPath}`
+  const toothRingPath = `${outerPath}M${CX + rootR - 4} ${CY}A${rootR - 4} ${rootR - 4} 0 1 0 ${CX - (rootR - 4)} ${CY}A${rootR - 4} ${rootR - 4} 0 1 0 ${CX + rootR - 4} ${CY}Z`
+  const innerWheelPath = `M${CX + rootR - 2} ${CY}A${rootR - 2} ${rootR - 2} 0 1 0 ${CX - (rootR - 2)} ${CY}A${rootR - 2} ${rootR - 2} 0 1 0 ${CX + rootR - 2} ${CY}Z${cutoutPath}`
 
-  const isGold = variant === 'antique-gold'
-  const fillGradId = `${id}-fill`
-  const rimGradId = `${id}-rim`
-  const ringTickR = (rootR + rimInnerR) / 2 + 5
-  const ticks = withTicks ? buildTicks(spokes * 12, rimInnerR + 12, rimInnerR + 6, rimInnerR + 2, 3) : []
-  const screws = withScrews ? buildScrewPositions(spokes, (rimInnerR + rootR) / 2, 180 / spokes) : []
+  const isGoldBody = variant === 'antique-gold'
+  const isCharcoal = variant === 'charcoal-brass'
+  const teethGrad = `${id}-tg`
+  const bodyGrad = `${id}-bg`
+  const rimGrad = `${id}-rg`
+  const hubGrad = `${id}-hg`
+  const screwGrad = `${id}-sg`
+
+  const ticks = buildTicks(spokes * 10, rimInnerR + 14, rimInnerR + 8, rimInnerR + 3, 5)
+  const screwR = (rimInnerR + rootR - 2) / 2
+  const screws = withScrews ? buildScrewPositions(spokes, screwR, 180 / spokes) : []
 
   return (
     <svg viewBox="0 0 500 500" className="h-full w-full overflow-visible" fill="none" aria-hidden="true">
       <defs>
-        {isGold ? (
-          <linearGradient id={fillGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#6D5420" stopOpacity="0.88" />
-            <stop offset="28%" stopColor="#C5A059" stopOpacity="0.92" />
-            <stop offset="48%" stopColor="#DFC163" stopOpacity="0.85" />
-            <stop offset="72%" stopColor="#9A7936" stopOpacity="0.88" />
-            <stop offset="100%" stopColor="#463513" stopOpacity="0.9" />
+        {/* Brushed antique-gold machined teeth */}
+        <linearGradient id={teethGrad} x1="8%" y1="6%" x2="92%" y2="94%">
+          <stop offset="0%" stopColor="#6B4F1C" />
+          <stop offset="18%" stopColor="#C5A059" />
+          <stop offset="34%" stopColor="#F1DC9E" />
+          <stop offset="52%" stopColor="#B88E38" />
+          <stop offset="72%" stopColor="#4F3912" />
+          <stop offset="88%" stopColor="#D4AF37" />
+          <stop offset="100%" stopColor="#6B4E1A" />
+        </linearGradient>
+
+        {/* Wheel spoke plate material */}
+        {isGoldBody ? (
+          <linearGradient id={bodyGrad} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#5D4417" />
+            <stop offset="28%" stopColor="#C5A059" />
+            <stop offset="48%" stopColor="#EDD594" />
+            <stop offset="74%" stopColor="#8E6C2A" />
+            <stop offset="100%" stopColor="#3F2D0D" />
+          </linearGradient>
+        ) : isCharcoal ? (
+          <linearGradient id={bodyGrad} x1="10%" y1="5%" x2="90%" y2="95%">
+            <stop offset="0%" stopColor="#2F2C27" />
+            <stop offset="34%" stopColor="#191815" />
+            <stop offset="68%" stopColor="#24221E" />
+            <stop offset="100%" stopColor="#0D0C0B" />
           </linearGradient>
         ) : (
-          <linearGradient id={fillGradId} x1="12%" y1="8%" x2="88%" y2="92%">
-            <stop offset="0%" stopColor="#1D1B18" />
-            <stop offset="38%" stopColor="#10100E" />
-            <stop offset="68%" stopColor="#171613" />
-            <stop offset="100%" stopColor="#090908" />
+          <linearGradient id={bodyGrad} x1="12%" y1="8%" x2="88%" y2="92%">
+            <stop offset="0%" stopColor="#26231F" />
+            <stop offset="30%" stopColor="#12110F" />
+            <stop offset="62%" stopColor="#1C1A16" />
+            <stop offset="100%" stopColor="#080807" />
           </linearGradient>
         )}
-        <linearGradient id={rimGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#E4C86E" stopOpacity={isGold ? 0.78 : 0.62} />
-          <stop offset="35%" stopColor="#D4AF37" stopOpacity={isGold ? 0.52 : 0.36} />
-          <stop offset="65%" stopColor="#C5A059" stopOpacity={isGold ? 0.42 : 0.24} />
-          <stop offset="100%" stopColor="#6B5320" stopOpacity={isGold ? 0.56 : 0.32} />
+
+        {/* Specular chamfer rim light */}
+        <linearGradient id={rimGrad} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F5E4AF" stopOpacity="0.95" />
+          <stop offset="36%" stopColor="#D4AF37" stopOpacity="0.72" />
+          <stop offset="68%" stopColor="#8E6C2B" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#C5A059" stopOpacity="0.8" />
         </linearGradient>
+
+        {/* Radial metallic hub sheen */}
+        <radialGradient id={hubGrad} cx="35%" cy="30%" r="72%">
+          <stop offset="0%" stopColor={isGoldBody ? '#F6E4AC' : '#3C372F'} />
+          <stop offset="40%" stopColor={isGoldBody ? '#C5A059' : '#1E1C18'} />
+          <stop offset="82%" stopColor={isGoldBody ? '#6E501C' : '#0E0D0C'} />
+          <stop offset="100%" stopColor="#070706" />
+        </radialGradient>
+
+        {/* Watchmaker screw sheen */}
+        <radialGradient id={screwGrad} cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#F6E5AF" />
+          <stop offset="55%" stopColor="#C5A059" />
+          <stop offset="100%" stopColor="#5C4214" />
+        </radialGradient>
       </defs>
 
-      {/* Main skeletonized gear body */}
+      {/* Offset cast drop shadow for stacked 3D depth */}
       <path
-        d={compoundPath}
-        fill={`url(#${fillGradId})`}
+        d={`${outerPath}${cutoutPath}`}
+        transform="translate(6 10)"
+        fill="rgba(0, 0, 0, 0.78)"
         fillRule="evenodd"
-        stroke={`url(#${rimGradId})`}
-        strokeWidth={isGold ? '1.15' : '0.95'}
       />
 
-      {/* Precision recessed rim grooves */}
-      <circle cx={CX} cy={CY} r={rootR - 5} stroke={`url(#${rimGradId})`} strokeWidth="0.65" strokeOpacity="0.65" />
-      <circle cx={CX} cy={CY} r={rimInnerR + 15} stroke="#D4AF37" strokeWidth="0.5" strokeOpacity="0.28" />
-      <circle cx={CX} cy={CY} r={rimInnerR} stroke={`url(#${rimGradId})`} strokeWidth="0.9" strokeOpacity="0.55" />
-
-      {/* Inner hairline dial graduations */}
-      {withTicks && (
-        <g stroke={isGold ? '#2C220D' : '#C5A059'} strokeOpacity={isGold ? 0.45 : 0.28}>
-          {ticks.map((t, i) => (
-            <line
-              key={i}
-              x1={t.x1}
-              y1={t.y1}
-              x2={t.x2}
-              y2={t.y2}
-              strokeWidth={t.major ? '0.95' : '0.5'}
-            />
-          ))}
-        </g>
-      )}
-
-      {/* Subtle watchmaker rim screws */}
-      {withScrews &&
-        screws.map((s, i) => (
-          <g key={i} transform={`translate(${s.x} ${s.y}) rotate(${(s.angle + 37).toFixed(1)})`}>
-            <circle r="5.2" fill={isGold ? '#241C0C' : '#0B0B0A'} stroke="#D4AF37" strokeWidth="0.7" strokeOpacity="0.55" />
-            <line x1="-3.4" y1="0" x2="3.4" y2="0" stroke="#C5A059" strokeWidth="0.65" strokeOpacity="0.65" />
-          </g>
-        ))}
-
-      {/* Concentric arbor hub & jewel bearing ring */}
-      <circle
-        cx={CX}
-        cy={CY}
-        r={hubR}
-        fill={isGold ? '#191409' : '#0D0C0B'}
-        stroke={`url(#${rimGradId})`}
-        strokeWidth="1"
+      {/* Matte inner spoke plate & rim */}
+      <path
+        d={innerWheelPath}
+        fill={`url(#${bodyGrad})`}
+        fillRule="evenodd"
+        stroke={`url(#${rimGrad})`}
+        strokeWidth={isGoldBody ? '1.25' : '1.45'}
       />
-      <circle cx={CX} cy={CY} r={hubR - 11} stroke="#C5A059" strokeWidth="0.6" strokeOpacity="0.45" />
-      <circle cx={CX} cy={CY} r={ringTickR * 0.23} stroke="#D4AF37" strokeWidth="0.7" strokeOpacity="0.35" strokeDasharray="3 5" />
-      <circle cx={CX} cy={CY} r={centerHoleR + 9} fill="#080808" stroke="#D4AF37" strokeWidth="0.85" strokeOpacity="0.58" />
-      <circle cx={CX} cy={CY} r={centerHoleR} fill="#060606" stroke="#C5A059" strokeWidth="0.55" strokeOpacity="0.35" />
-      {/* Delicate hairline cross inside arbor */}
-      <line x1={CX - centerHoleR} y1={CY} x2={CX + centerHoleR} y2={CY} stroke="#C5A059" strokeWidth="0.45" strokeOpacity="0.28" />
-      <line x1={CX} y1={CY - centerHoleR} x2={CX} y2={CY + centerHoleR} stroke="#C5A059" strokeWidth="0.45" strokeOpacity="0.28" />
-    </svg>
-  )
-}
 
-type RingProps = {
-  id: string
-  ticksCount?: number
-  majorEvery?: number
-  dashed?: boolean
-  withCrosshair?: boolean
-}
+      {/* Raised brushed antique-gold machined tooth crown */}
+      <path
+        d={toothRingPath}
+        fill={`url(#${teethGrad})`}
+        fillRule="evenodd"
+        stroke="#F3DFA0"
+        strokeOpacity="0.42"
+        strokeWidth="0.7"
+      />
 
-function EscapementRingSvg({ id, ticksCount = 72, majorEvery = 6, dashed = true, withCrosshair = true }: RingProps) {
-  const ticks = buildTicks(ticksCount, 240, 233, 224, majorEvery)
-  const gradId = `${id}-ring`
+      {/* Recessed bevel grooves & specular rim highlight */}
+      <circle cx={CX} cy={CY} r={rootR - 3} stroke="#070706" strokeWidth="3.2" strokeOpacity="0.78" />
+      <circle cx={CX} cy={CY} r={rootR - 5} stroke={`url(#${rimGrad})`} strokeWidth="1" strokeOpacity="0.75" />
+      <circle cx={CX} cy={CY} r={rimInnerR + 16} stroke="#C5A059" strokeWidth="0.65" strokeOpacity="0.42" />
+      <circle cx={CX} cy={CY} r={rimInnerR} stroke={`url(#${rimGrad})`} strokeWidth="1.6" strokeOpacity="0.78" />
+      <circle cx={CX} cy={CY} r={rimInnerR - 2.5} stroke="#060605" strokeWidth="2.2" strokeOpacity="0.7" />
 
-  return (
-    <svg viewBox="0 0 500 500" className="h-full w-full overflow-visible" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#E4C86E" stopOpacity="0.65" />
-          <stop offset="50%" stopColor="#C5A059" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#8C6F2E" stopOpacity="0.5" />
-        </linearGradient>
-      </defs>
-
-      <circle cx={CX} cy={CY} r={242} stroke={`url(#${gradId})`} strokeWidth="0.7" />
-      <circle cx={CX} cy={CY} r={220} stroke={`url(#${gradId})`} strokeWidth="0.55" strokeOpacity="0.65" />
-      {dashed && (
-        <circle
-          cx={CX}
-          cy={CY}
-          r={196}
-          stroke="#C5A059"
-          strokeWidth="0.6"
-          strokeOpacity="0.38"
-          strokeDasharray="2 7"
-        />
-      )}
-      <circle cx={CX} cy={CY} r={168} stroke="#D4AF37" strokeWidth="0.45" strokeOpacity="0.26" />
-      <circle cx={CX} cy={CY} r={118} stroke="#C5A059" strokeWidth="0.4" strokeOpacity="0.2" strokeDasharray="16 10" />
-
-      <g stroke="#D4AF37" strokeOpacity="0.55">
+      {/* Crisp dial graduation ticks along inner bevel */}
+      <g stroke={isGoldBody ? '#2B1F0A' : '#D4AF37'} strokeOpacity={isGoldBody ? 0.52 : 0.45}>
         {ticks.map((t, i) => (
           <line
             key={i}
@@ -358,20 +331,585 @@ function EscapementRingSvg({ id, ticksCount = 72, majorEvery = 6, dashed = true,
             y1={t.y1}
             x2={t.x2}
             y2={t.y2}
-            strokeWidth={t.major ? '0.9' : '0.45'}
+            strokeWidth={t.major ? '1.1' : '0.6'}
           />
         ))}
       </g>
 
+      {/* Slotted brushed-brass watchmaker rim screws */}
+      {withScrews &&
+        screws.map((s, i) => (
+          <g key={i} transform={`translate(${s.x} ${s.y}) rotate(${(s.angle + 34).toFixed(1)})`}>
+            <circle r="7.4" fill="#060605" stroke="#000" strokeWidth="0.6" />
+            <circle r="6.2" fill={`url(#${screwGrad})`} stroke="#F6E6B4" strokeWidth="0.45" strokeOpacity="0.6" />
+            <line x1="-4.6" y1="-0.4" x2="4.6" y2="-0.4" stroke="#241908" strokeWidth="1.7" />
+            <line x1="-4.2" y1="0.8" x2="4.2" y2="0.8" stroke="#F8E8B7" strokeWidth="0.5" strokeOpacity="0.55" />
+          </g>
+        ))}
+
+      {/* 3D layered center arbor hub & cap jewel bearing */}
+      <circle cx={CX + 3} cy={CY + 4} r={hubR + 2} fill="rgba(0,0,0,0.62)" />
+      <circle cx={CX} cy={CY} r={hubR} fill={`url(#${hubGrad})`} stroke={`url(#${rimGrad})`} strokeWidth="2.2" />
+      <circle cx={CX} cy={CY} r={hubR - 10} stroke="#D4AF37" strokeWidth="0.95" strokeOpacity="0.65" />
+      <circle cx={CX} cy={CY} r={hubR - 19} stroke="#070706" strokeWidth="3.5" strokeOpacity="0.72" />
+      <circle cx={CX} cy={CY} r={hubR - 20} stroke="#C5A059" strokeWidth="0.75" strokeOpacity="0.55" strokeDasharray="3 5" />
+
+      {/* Center gold collet & arbor shaft */}
+      <circle cx={CX} cy={CY} r={centerHoleR + 13} fill={`url(#${teethGrad})`} stroke="#070706" strokeWidth="1.6" />
+      <circle cx={CX} cy={CY} r={centerHoleR + 5} fill="#0B0B0A" stroke="#F2DD9E" strokeWidth="0.85" strokeOpacity="0.75" />
+      <circle cx={CX} cy={CY} r={centerHoleR - 2} fill="#050504" stroke="#C5A059" strokeWidth="0.65" strokeOpacity="0.45" />
+      <line x1={CX - centerHoleR + 3} y1={CY} x2={CX + centerHoleR - 3} y2={CY} stroke="#D4AF37" strokeWidth="0.6" strokeOpacity="0.42" />
+      <line x1={CX} y1={CY - centerHoleR + 3} x2={CX} y2={CY + centerHoleR - 3} stroke="#D4AF37" strokeWidth="0.6" strokeOpacity="0.42" />
+    </svg>
+  )
+}
+
+/** Crisp brushed-gold concentric escapement bezel ring framing the Studio opening. */
+function DialRingSvg({
+  id,
+  ticksCount = 96,
+  majorEvery = 8,
+  dashed = true,
+  withCrosshair = false,
+}: {
+  id: string
+  ticksCount?: number
+  majorEvery?: number
+  dashed?: boolean
+  withCrosshair?: boolean
+}) {
+  const ticks = buildTicks(ticksCount, 240, 232, 222, majorEvery)
+  const gradId = `${id}-ring`
+
+  return (
+    <svg viewBox="0 0 500 500" className="h-full w-full overflow-visible" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F4E2A9" stopOpacity="0.78" />
+          <stop offset="48%" stopColor="#C5A059" stopOpacity="0.42" />
+          <stop offset="100%" stopColor="#7C5E22" stopOpacity="0.66" />
+        </linearGradient>
+      </defs>
+      <circle cx={CX} cy={CY} r={243} stroke={`url(#${gradId})`} strokeWidth="1.15" />
+      <circle cx={CX} cy={CY} r={239} stroke="#060605" strokeWidth="1.4" strokeOpacity="0.8" />
+      <circle cx={CX} cy={CY} r={218} stroke={`url(#${gradId})`} strokeWidth="0.85" strokeOpacity="0.65" />
+      {dashed && (
+        <circle
+          cx={CX}
+          cy={CY}
+          r={204}
+          stroke="#D4AF37"
+          strokeWidth="0.7"
+          strokeOpacity="0.42"
+          strokeDasharray="2 8"
+        />
+      )}
+      <g stroke="#D4AF37" strokeOpacity="0.62">
+        {ticks.map((t, i) => (
+          <line
+            key={i}
+            x1={t.x1}
+            y1={t.y1}
+            x2={t.x2}
+            y2={t.y2}
+            strokeWidth={t.major ? '1.15' : '0.5'}
+          />
+        ))}
+      </g>
       {withCrosshair && (
-        <g stroke="#C5A059" strokeWidth="0.45" strokeOpacity="0.24">
-          <line x1={CX} y1={14} x2={CX} y2={76} />
-          <line x1={CX} y1={424} x2={CX} y2={486} />
-          <line x1={14} y1={CY} x2={76} y2={CY} />
-          <line x1={424} y1={CY} x2={486} y2={CY} />
+        <g stroke="#C5A059" strokeWidth="0.65" strokeOpacity="0.38">
+          <line x1={CX} y1={10} x2={CX} y2={48} />
+          <line x1={CX} y1={452} x2={CX} y2={490} />
+          <line x1={10} y1={CY} x2={48} y2={CY} />
+          <line x1={452} y1={CY} x2={490} y2={CY} />
         </g>
       )}
     </svg>
+  )
+}
+
+/**
+ * Sweeping architectural bridge plates & dual-rail antique-gold arcs linking
+ * the corner gear clusters around the dark central circular opening.
+ */
+function StudioBridgesSvg() {
+  return (
+    <svg
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="sb-gold-arc" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#6E521C" stopOpacity="0.85" />
+          <stop offset="25%" stopColor="#D4AF37" stopOpacity="0.85" />
+          <stop offset="50%" stopColor="#F5E5B0" stopOpacity="0.55" />
+          <stop offset="75%" stopColor="#C5A059" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#6E521C" stopOpacity="0.85" />
+        </linearGradient>
+        <linearGradient id="sb-plate" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#26231F" stopOpacity="0.92" />
+          <stop offset="50%" stopColor="#12110F" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#1E1B16" stopOpacity="0.94" />
+        </linearGradient>
+      </defs>
+
+      {/* Outer sweeping top framing arc */}
+      <path d="M -60 220 C 260 20, 1180 20, 1500 220" stroke="url(#sb-plate)" strokeWidth="26" />
+      <path d="M -60 208 C 260 8, 1180 8, 1500 208" stroke="url(#sb-gold-arc)" strokeWidth="1.4" />
+      <path d="M -60 232 C 260 32, 1180 32, 1500 232" stroke="url(#sb-gold-arc)" strokeWidth="1.1" strokeOpacity="0.72" />
+
+      {/* Outer sweeping bottom framing arc flowing down into Selected Work */}
+      <path d="M -60 680 C 260 880, 1180 880, 1500 680" stroke="url(#sb-plate)" strokeWidth="26" />
+      <path d="M -60 668 C 260 868, 1180 868, 1500 668" stroke="url(#sb-gold-arc)" strokeWidth="1.1" strokeOpacity="0.72" />
+      <path d="M -60 692 C 260 892, 1180 892, 1500 692" stroke="url(#sb-gold-arc)" strokeWidth="1.4" />
+
+      {/* Sculpted curved side-bridge struts hugging the circular sanctuary opening */}
+      <path d="M 380 110 A 470 470 0 0 0 380 790" stroke="url(#sb-gold-arc)" strokeWidth="1.2" strokeOpacity="0.34" />
+      <path d="M 1060 110 A 470 470 0 0 1 1060 790" stroke="url(#sb-gold-arc)" strokeWidth="1.2" strokeOpacity="0.34" />
+
+      {/* Diagonal watchmaker bridge arms anchoring upper-left & upper-right clusters */}
+      <path d="M 0 185 Q 240 245 360 105" stroke="url(#sb-plate)" strokeWidth="18" />
+      <path d="M 0 185 Q 240 245 360 105" stroke="url(#sb-gold-arc)" strokeWidth="1.1" strokeOpacity="0.65" />
+      <path d="M 1440 185 Q 1200 245 1080 105" stroke="url(#sb-plate)" strokeWidth="18" />
+      <path d="M 1440 185 Q 1200 245 1080 105" stroke="url(#sb-gold-arc)" strokeWidth="1.1" strokeOpacity="0.65" />
+
+      {/* Lower corner bridge arms */}
+      <path d="M 0 715 Q 240 655 360 795" stroke="url(#sb-plate)" strokeWidth="18" />
+      <path d="M 0 715 Q 240 655 360 795" stroke="url(#sb-gold-arc)" strokeWidth="1.1" strokeOpacity="0.65" />
+      <path d="M 1440 715 Q 1200 655 1080 795" stroke="url(#sb-plate)" strokeWidth="18" />
+      <path d="M 1440 715 Q 1200 655 1080 795" stroke="url(#sb-gold-arc)" strokeWidth="1.1" strokeOpacity="0.65" />
+
+      {/* Polished bridge mounting screws */}
+      {[
+        [248, 180],
+        [1192, 180],
+        [248, 720],
+        [1192, 720],
+        [360, 108],
+        [1080, 108],
+        [360, 792],
+        [1080, 792],
+      ].map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <circle r="7.5" fill="#070706" stroke="#C5A059" strokeWidth="0.9" strokeOpacity="0.7" />
+          <circle r="4.8" fill="#D4AF37" fillOpacity="0.82" />
+          <line x1="-3.4" y1="-1" x2="3.4" y2="1" stroke="#241908" strokeWidth="1.2" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+/** Long sweeping metallic rails continuing uninterrupted behind Selected Work. */
+function FlankRailsSvg() {
+  return (
+    <svg
+      viewBox="0 0 1440 1600"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="fr-gold" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#D4AF37" stopOpacity="0" />
+          <stop offset="12%" stopColor="#D4AF37" stopOpacity="0.48" />
+          <stop offset="50%" stopColor="#C5A059" stopOpacity="0.32" />
+          <stop offset="88%" stopColor="#D4AF37" stopOpacity="0.48" />
+          <stop offset="100%" stopColor="#D4AF37" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="fr-plate" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#181613" stopOpacity="0" />
+          <stop offset="12%" stopColor="#181613" stopOpacity="0.62" />
+          <stop offset="88%" stopColor="#181613" stopOpacity="0.62" />
+          <stop offset="100%" stopColor="#181613" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {/* Left continuous curved spine rail */}
+      <path d="M 110 0 Q 20 400 130 800 T 105 1600" stroke="url(#fr-plate)" strokeWidth="18" />
+      <path d="M 102 0 Q 12 400 122 800 T 97 1600" stroke="url(#fr-gold)" strokeWidth="1" />
+      <path d="M 118 0 Q 28 400 138 800 T 113 1600" stroke="url(#fr-gold)" strokeWidth="0.8" />
+      {/* Right continuous curved spine rail */}
+      <path d="M 1330 0 Q 1420 400 1310 800 T 1335 1600" stroke="url(#fr-plate)" strokeWidth="18" />
+      <path d="M 1322 0 Q 1412 400 1302 800 T 1327 1600" stroke="url(#fr-gold)" strokeWidth="0.8" />
+      <path d="M 1338 0 Q 1428 400 1318 800 T 1343 1600" stroke="url(#fr-gold)" strokeWidth="1" />
+    </svg>
+  )
+}
+
+type GearPlacement = {
+  id: string
+  className: string
+  style: React.CSSProperties
+  duration: string
+  direction: 'cw' | 'ccw'
+  gear: Omit<Gear3DProps, 'id'>
+}
+
+function RenderedGear({ item }: { item: GearPlacement }) {
+  return (
+    <div
+      className={`${item.direction === 'cw' ? 'clockwork-cw' : 'clockwork-ccw'} pointer-events-none absolute ${item.className}`}
+      style={{ ...item.style, animationDuration: item.duration, aspectRatio: '1 / 1' }}
+    >
+      <GearSvg3D id={item.id} {...item.gear} />
+    </div>
+  )
+}
+
+/**
+ * Dense 3D matte-black and brushed antique-gold interlocking frame locked
+ * mathematically around the centered "The Studio" circular opening.
+ * Every gear rotates continuously in infinite linear counter-motion (10s–29s).
+ */
+const STUDIO_GEARS: GearPlacement[] = [
+  // ── Top-Left Interlocking Cluster (4 gears) ──
+  {
+    id: 'st-ul-outer',
+    className: 'opacity-[0.82]',
+    style: { top: '-18%', left: '-12%', width: 'clamp(280px, 34vw, 520px)' },
+    duration: '28s',
+    direction: 'cw',
+    gear: { variant: 'obsidian-gold', teeth: 56, spokes: 6, spokeWidthDeg: 13 },
+  },
+  {
+    id: 'st-ul-gold',
+    className: 'opacity-[0.78]',
+    style: { top: '6%', left: '7%', width: 'clamp(170px, 20vw, 310px)' },
+    duration: '16s',
+    direction: 'ccw',
+    gear: { variant: 'antique-gold', teeth: 40, spokes: 5, spokeWidthDeg: 15 },
+  },
+  {
+    id: 'st-ul-mid',
+    className: 'opacity-[0.86]',
+    style: { top: '23%', left: '-7.5%', width: 'clamp(145px, 16.5vw, 255px)' },
+    duration: '13s',
+    direction: 'cw',
+    gear: { variant: 'charcoal-brass', teeth: 30, spokes: 5, spokeWidthDeg: 16 },
+  },
+  {
+    id: 'st-ul-pinion',
+    className: 'opacity-[0.9]',
+    style: { top: '19%', left: '9.5%', width: 'clamp(72px, 8vw, 126px)' },
+    duration: '10s',
+    direction: 'ccw',
+    gear: { variant: 'antique-gold', teeth: 16, spokes: 4, outerR: 234, rootR: 192, rimInnerR: 156, hubR: 60, spokeWidthDeg: 18, withScrews: false },
+  },
+
+  // ── Top-Right Interlocking Cluster (4 gears) ──
+  {
+    id: 'st-ur-outer',
+    className: 'opacity-[0.82]',
+    style: { top: '-18%', right: '-12%', width: 'clamp(280px, 34vw, 520px)' },
+    duration: '26s',
+    direction: 'ccw',
+    gear: { variant: 'obsidian-gold', teeth: 58, spokes: 8, spokeWidthDeg: 10 },
+  },
+  {
+    id: 'st-ur-gold',
+    className: 'opacity-[0.78]',
+    style: { top: '7%', right: '7%', width: 'clamp(170px, 20vw, 310px)' },
+    duration: '15s',
+    direction: 'cw',
+    gear: { variant: 'antique-gold', teeth: 42, spokes: 5, spokeWidthDeg: 14 },
+  },
+  {
+    id: 'st-ur-escape',
+    className: 'opacity-[0.88]',
+    style: { top: '23%', right: '-7%', width: 'clamp(140px, 16vw, 245px)' },
+    duration: '12s',
+    direction: 'ccw',
+    gear: { variant: 'charcoal-brass', kind: 'escape', teeth: 18, spokes: 3, outerR: 236, rootR: 166, rimInnerR: 146, hubR: 56, spokeWidthDeg: 14, withScrews: false },
+  },
+  {
+    id: 'st-ur-pinion',
+    className: 'opacity-[0.9]',
+    style: { top: '19%', right: '9.5%', width: 'clamp(70px, 7.8vw, 122px)' },
+    duration: '10s',
+    direction: 'cw',
+    gear: { variant: 'antique-gold', teeth: 14, spokes: 4, outerR: 234, rootR: 188, rimInnerR: 152, hubR: 58, spokeWidthDeg: 19, withScrews: false },
+  },
+
+  // ── Bottom-Left Interlocking Cluster (3 gears) ──
+  {
+    id: 'st-bl-outer',
+    className: 'opacity-[0.84]',
+    style: { bottom: '-14%', left: '-10%', width: 'clamp(250px, 31vw, 470px)' },
+    duration: '24s',
+    direction: 'ccw',
+    gear: { variant: 'charcoal-brass', teeth: 48, spokes: 6, spokeWidthDeg: 13 },
+  },
+  {
+    id: 'st-bl-gold',
+    className: 'opacity-[0.8]',
+    style: { bottom: '10%', left: '9%', width: 'clamp(135px, 15vw, 235px)' },
+    duration: '14s',
+    direction: 'cw',
+    gear: { variant: 'antique-gold', kind: 'ratchet', teeth: 32, spokes: 5, outerR: 236, rootR: 204, rimInnerR: 170, spokeWidthDeg: 15 },
+  },
+  {
+    id: 'st-bl-pinion',
+    className: 'opacity-[0.9]',
+    style: { bottom: '28%', left: '1%', width: 'clamp(80px, 9vw, 138px)' },
+    duration: '11s',
+    direction: 'ccw',
+    gear: { variant: 'obsidian-gold', teeth: 16, spokes: 4, outerR: 232, rootR: 192, rimInnerR: 154, hubR: 58, spokeWidthDeg: 18, withScrews: false },
+  },
+
+  // ── Bottom-Right Interlocking Cluster (3 gears) ──
+  {
+    id: 'st-br-outer',
+    className: 'opacity-[0.84]',
+    style: { bottom: '-14%', right: '-10%', width: 'clamp(250px, 31vw, 470px)' },
+    duration: '25s',
+    direction: 'cw',
+    gear: { variant: 'antique-gold', teeth: 50, spokes: 6, spokeWidthDeg: 13 },
+  },
+  {
+    id: 'st-br-obs',
+    className: 'opacity-[0.86]',
+    style: { bottom: '10%', right: '9%', width: 'clamp(135px, 15vw, 235px)' },
+    duration: '15s',
+    direction: 'ccw',
+    gear: { variant: 'obsidian-gold', teeth: 34, spokes: 5, spokeWidthDeg: 14 },
+  },
+  {
+    id: 'st-br-pinion',
+    className: 'opacity-[0.9]',
+    style: { bottom: '28%', right: '1%', width: 'clamp(80px, 9vw, 138px)' },
+    duration: '11s',
+    direction: 'cw',
+    gear: { variant: 'antique-gold', teeth: 16, spokes: 4, outerR: 232, rootR: 192, rimInnerR: 154, hubR: 58, spokeWidthDeg: 18, withScrews: false },
+  },
+]
+
+export function StudioClockworkFrame() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 select-none overflow-visible"
+    >
+      {/* Sweeping metallic top/bottom/corner bridges */}
+      <StudioBridgesSvg />
+
+      {/* Dense interlocking 3D corner gear clusters (continuous 10s–28s counter-motion) */}
+      {STUDIO_GEARS.map((item) => (
+        <RenderedGear key={item.id} item={item} />
+      ))}
+
+      {/* Concentric antique-gold hairline dial rings framing the circular center opening */}
+      <div
+        className="clockwork-cw absolute left-1/2 top-1/2 opacity-[0.42]"
+        style={{
+          width: 'clamp(360px, 56vw, 760px)',
+          aspectRatio: '1 / 1',
+          marginLeft: 'calc(clamp(360px, 56vw, 760px) / -2)',
+          marginTop: 'calc(clamp(360px, 56vw, 760px) / -2)',
+          animationDuration: '29s',
+        }}
+      >
+        <DialRingSvg id="st-dial-outer" ticksCount={96} majorEvery={8} withCrosshair />
+      </div>
+
+      <div
+        className="clockwork-ccw absolute left-1/2 top-1/2 opacity-[0.28]"
+        style={{
+          width: 'clamp(300px, 47vw, 640px)',
+          aspectRatio: '1 / 1',
+          marginLeft: 'calc(clamp(300px, 47vw, 640px) / -2)',
+          marginTop: 'calc(clamp(300px, 47vw, 640px) / -2)',
+          animationDuration: '22s',
+        }}
+      >
+        <DialRingSvg id="st-dial-inner" ticksCount={60} majorEvery={5} dashed />
+      </div>
+
+      {/* Sculpted matte-black circular aperture with subtle warm golden ambient core */}
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: [
+            'radial-gradient(ellipse 36% 40% at 50% 50%, rgba(212, 175, 55, 0.13) 0%, rgba(197, 160, 89, 0.05) 38%, rgba(8, 8, 8, 0) 74%)',
+            'radial-gradient(ellipse 46% 52% at 50% 50%, rgba(8, 8, 8, 0.86) 0%, rgba(8, 8, 8, 0.72) 52%, rgba(8, 8, 8, 0.22) 78%, rgba(8, 8, 8, 0) 100%)',
+          ].join(', '),
+        }}
+      />
+    </div>
+  )
+}
+
+/**
+ * Continuation of the exact same dense 3D matte-black and brushed antique-gold
+ * clockwork frame running seamlessly behind the Selected Work section.
+ */
+const SELECTED_WORK_GEARS: GearPlacement[] = [
+  // ── Upper Transition Flank Clusters (interlocking below Studio) ──
+  {
+    id: 'sw-ul-main',
+    className: 'opacity-[0.76]',
+    style: { top: '4%', left: '-12%', width: 'clamp(260px, 32vw, 490px)' },
+    duration: '27s',
+    direction: 'cw',
+    gear: { variant: 'obsidian-gold', teeth: 52, spokes: 6, spokeWidthDeg: 13 },
+  },
+  {
+    id: 'sw-ul-gold',
+    className: 'opacity-[0.72]',
+    style: { top: '13%', left: '5%', width: 'clamp(135px, 15vw, 230px)' },
+    duration: '16s',
+    direction: 'ccw',
+    gear: { variant: 'antique-gold', teeth: 36, spokes: 5, spokeWidthDeg: 15 },
+  },
+  {
+    id: 'sw-ur-main',
+    className: 'opacity-[0.76]',
+    style: { top: '5%', right: '-12%', width: 'clamp(260px, 32vw, 490px)' },
+    duration: '25s',
+    direction: 'ccw',
+    gear: { variant: 'charcoal-brass', teeth: 50, spokes: 6, spokeWidthDeg: 13 },
+  },
+  {
+    id: 'sw-ur-escape',
+    className: 'opacity-[0.78]',
+    style: { top: '14%', right: '5%', width: 'clamp(125px, 14vw, 215px)' },
+    duration: '13s',
+    direction: 'cw',
+    gear: { variant: 'antique-gold', kind: 'escape', teeth: 20, spokes: 4, outerR: 236, rootR: 168, rimInnerR: 148, hubR: 56, spokeWidthDeg: 14, withScrews: false },
+  },
+
+  // ── Mid Flank Clusters (between Project 01 & Project 02) ──
+  {
+    id: 'sw-ml-main',
+    className: 'opacity-[0.78]',
+    style: { top: '36%', left: '-13%', width: 'clamp(270px, 34vw, 520px)' },
+    duration: '26s',
+    direction: 'ccw',
+    gear: { variant: 'antique-gold', teeth: 48, spokes: 6, spokeWidthDeg: 12 },
+  },
+  {
+    id: 'sw-ml-obs',
+    className: 'opacity-[0.82]',
+    style: { top: '46%', left: '5.5%', width: 'clamp(140px, 16vw, 245px)' },
+    duration: '15s',
+    direction: 'cw',
+    gear: { variant: 'obsidian-gold', teeth: 32, spokes: 5, spokeWidthDeg: 14 },
+  },
+  {
+    id: 'sw-ml-pinion',
+    className: 'opacity-[0.88]',
+    style: { top: '42%', left: '1.5%', width: 'clamp(78px, 8.5vw, 132px)' },
+    duration: '10s',
+    direction: 'ccw',
+    gear: { variant: 'antique-gold', teeth: 16, spokes: 4, outerR: 232, rootR: 192, rimInnerR: 154, hubR: 58, spokeWidthDeg: 18, withScrews: false },
+  },
+  {
+    id: 'sw-mr-main',
+    className: 'opacity-[0.78]',
+    style: { top: '38%', right: '-13%', width: 'clamp(280px, 34vw, 520px)' },
+    duration: '28s',
+    direction: 'cw',
+    gear: { variant: 'obsidian-gold', teeth: 54, spokes: 8, spokeWidthDeg: 10 },
+  },
+  {
+    id: 'sw-mr-ratchet',
+    className: 'opacity-[0.78]',
+    style: { top: '48%', right: '5%', width: 'clamp(135px, 15vw, 230px)' },
+    duration: '14s',
+    direction: 'ccw',
+    gear: { variant: 'antique-gold', kind: 'ratchet', teeth: 30, spokes: 5, outerR: 236, rootR: 204, rimInnerR: 170, spokeWidthDeg: 14 },
+  },
+  {
+    id: 'sw-mr-pinion',
+    className: 'opacity-[0.86]',
+    style: { top: '44%', right: '1.5%', width: 'clamp(76px, 8.5vw, 128px)' },
+    duration: '11s',
+    direction: 'cw',
+    gear: { variant: 'charcoal-brass', teeth: 16, spokes: 4, outerR: 232, rootR: 192, rimInnerR: 154, hubR: 58, spokeWidthDeg: 18, withScrews: false },
+  },
+
+  // ── Lower Flank & Bottom Corner Anchors ──
+  {
+    id: 'sw-bl-main',
+    className: 'opacity-[0.82]',
+    style: { bottom: '-5%', left: '-11%', width: 'clamp(260px, 32vw, 490px)' },
+    duration: '23s',
+    direction: 'cw',
+    gear: { variant: 'charcoal-brass', teeth: 46, spokes: 6, spokeWidthDeg: 13 },
+  },
+  {
+    id: 'sw-bl-gold',
+    className: 'opacity-[0.78]',
+    style: { bottom: '8%', left: '7%', width: 'clamp(135px, 15vw, 230px)' },
+    duration: '13s',
+    direction: 'ccw',
+    gear: { variant: 'antique-gold', teeth: 28, spokes: 5, spokeWidthDeg: 15 },
+  },
+  {
+    id: 'sw-br-main',
+    className: 'opacity-[0.82]',
+    style: { bottom: '-5%', right: '-11%', width: 'clamp(260px, 32vw, 490px)' },
+    duration: '22s',
+    direction: 'ccw',
+    gear: { variant: 'antique-gold', teeth: 44, spokes: 6, spokeWidthDeg: 13 },
+  },
+  {
+    id: 'sw-br-obs',
+    className: 'opacity-[0.84]',
+    style: { bottom: '8%', right: '7%', width: 'clamp(135px, 15vw, 225px)' },
+    duration: '12s',
+    direction: 'cw',
+    gear: { variant: 'obsidian-gold', teeth: 26, spokes: 5, spokeWidthDeg: 15 },
+  },
+]
+
+export function SelectedWorkClockworkFrame() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden"
+    >
+      {/* Continuous curved metallic flank rails connecting Studio down to the bottom corners */}
+      <FlankRailsSvg />
+
+      {/* Subtle repeating hairline dial rings framing project flanks */}
+      <div
+        className="clockwork-ccw absolute left-[-8%] top-[24%] opacity-[0.26]"
+        style={{ width: 'clamp(240px, 32vw, 490px)', aspectRatio: '1 / 1', animationDuration: '28s' }}
+      >
+        <DialRingSvg id="sw-dial-ml" ticksCount={72} majorEvery={6} withCrosshair />
+      </div>
+      <div
+        className="clockwork-cw absolute right-[-8%] top-[62%] opacity-[0.28]"
+        style={{ width: 'clamp(250px, 33vw, 500px)', aspectRatio: '1 / 1', animationDuration: '27s' }}
+      >
+        <DialRingSvg id="sw-dial-mr" ticksCount={72} majorEvery={6} withCrosshair />
+      </div>
+
+      {/* Dense rotating flank & corner gear clusters */}
+      {SELECTED_WORK_GEARS.map((item) => (
+        <RenderedGear key={item.id} item={item} />
+      ))}
+
+      {/* Dark translucent center vignette so all Selected Work details stay effortlessly readable */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(90deg, rgba(8,8,8,0.18) 0%, rgba(8,8,8,0.68) 20%, rgba(8,8,8,0.8) 50%, rgba(8,8,8,0.68) 80%, rgba(8,8,8,0.18) 100%)',
+        }}
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 46% 36% at 50% 48%, rgba(212, 175, 55, 0.06) 0%, transparent 72%)',
+        }}
+      />
+    </div>
   )
 }
 
@@ -389,7 +927,7 @@ type Mote = {
   glow: boolean
 }
 
-const MOTE_COLORS = ['212, 175, 55', '197, 160, 89', '232, 206, 122']
+const MOTE_COLORS = ['244, 224, 164', '212, 175, 55', '197, 160, 89']
 
 function BrassDustCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -412,21 +950,21 @@ function BrassDustCanvas() {
     let isPageVisible = !document.hidden
 
     const createMotes = (w: number, h: number): Mote[] => {
-      const count = w < 640 ? 30 : w < 1024 ? 50 : 72
+      const count = w < 640 ? 40 : w < 1024 ? 64 : 92
       return Array.from({ length: count }, (_, i) => {
-        const r = 0.6 + Math.random() * 1.75
+        const r = 0.65 + Math.random() * 1.9
         return {
           x: Math.random() * w,
           y: Math.random() * h,
           r,
-          alpha: 0.14 + Math.random() * 0.3,
-          speedY: 2.2 + Math.random() * 5.2,
-          swayAmp: 6 + Math.random() * 16,
-          swaySpeed: 0.16 + Math.random() * 0.24,
+          alpha: 0.16 + Math.random() * 0.34,
+          speedY: 4 + Math.random() * 8.5,
+          swayAmp: 8 + Math.random() * 18,
+          swaySpeed: 0.22 + Math.random() * 0.32,
           phase: Math.random() * Math.PI * 2,
-          twinkleSpeed: 0.35 + Math.random() * 0.65,
+          twinkleSpeed: 0.45 + Math.random() * 0.85,
           color: MOTE_COLORS[i % MOTE_COLORS.length],
-          glow: r > 1.25,
+          glow: r > 1.2,
         }
       })
     }
@@ -464,23 +1002,20 @@ function BrassDustCanvas() {
           }
         }
         const swayX = m.x + Math.sin(elapsed * m.swaySpeed + m.phase) * m.swayAmp
-        const twinkle = 0.58 + 0.42 * Math.sin(elapsed * m.twinkleSpeed + m.phase * 1.7)
-        // Gently fade motes near the very top/bottom seams and keep center slightly quieter
-        const edgeFadeY = Math.min(1, m.y / 140, (height - m.y) / 140)
-        const normX = Math.abs((swayX / width) * 2 - 1)
-        const centerSoft = 0.58 + 0.42 * Math.min(1, normX * 1.15)
-        const alpha = Math.max(0, m.alpha * twinkle * edgeFadeY * centerSoft)
+        const twinkle = 0.56 + 0.44 * Math.sin(elapsed * m.twinkleSpeed + m.phase * 1.6)
+        const edgeFadeY = Math.min(1, m.y / 110, (height - m.y) / 110)
+        const alpha = Math.max(0, m.alpha * twinkle * edgeFadeY)
 
         if (alpha <= 0.008) continue
 
         if (m.glow) {
-          const grd = ctx.createRadialGradient(swayX, m.y, 0, swayX, m.y, m.r * 4.8)
+          const grd = ctx.createRadialGradient(swayX, m.y, 0, swayX, m.y, m.r * 4.5)
           grd.addColorStop(0, `rgba(${m.color}, ${alpha.toFixed(3)})`)
           grd.addColorStop(0.35, `rgba(${m.color}, ${(alpha * 0.36).toFixed(3)})`)
           grd.addColorStop(1, `rgba(${m.color}, 0)`)
           ctx.fillStyle = grd
           ctx.beginPath()
-          ctx.arc(swayX, m.y, m.r * 4.8, 0, Math.PI * 2)
+          ctx.arc(swayX, m.y, m.r * 4.5, 0, Math.PI * 2)
           ctx.fill()
         } else {
           ctx.fillStyle = `rgba(${m.color}, ${alpha.toFixed(3)})`
@@ -559,386 +1094,35 @@ function BrassDustCanvas() {
   )
 }
 
+/**
+ * Shared continuous obsidian base, floating golden brass dust motes, deep edge
+ * vignette, and seamless Hero (#11110f) top fade spanning BOTH StudioIntro and SelectedWork.
+ */
 export function NoirClockworkBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[#080808] select-none"
+      className="pointer-events-none absolute inset-0 z-[1] select-none overflow-hidden"
+      style={{ contain: 'layout style paint' }}
     >
-      {/* Layer 1: Subtle charcoal ambient pools & faint brushed-gold warmth near edge mechanisms */}
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage: [
-            'radial-gradient(ellipse 52% 28% at 6% 14%, rgba(197, 160, 89, 0.055) 0%, rgba(28, 25, 20, 0.08) 42%, transparent 74%)',
-            'radial-gradient(ellipse 48% 30% at 96% 8%, rgba(212, 175, 55, 0.04) 0%, rgba(22, 21, 18, 0.14) 45%, transparent 75%)',
-            'radial-gradient(ellipse 50% 30% at 94% 38%, rgba(197, 160, 89, 0.048) 0%, rgba(24, 22, 18, 0.1) 42%, transparent 76%)',
-            'radial-gradient(ellipse 52% 32% at 4% 62%, rgba(212, 175, 55, 0.05) 0%, rgba(24, 22, 18, 0.12) 44%, transparent 76%)',
-            'radial-gradient(ellipse 54% 30% at 95% 84%, rgba(197, 160, 89, 0.045) 0%, rgba(20, 19, 17, 0.12) 44%, transparent 75%)',
-          ].join(', '),
-        }}
-      />
-
-      {/* Layer 2: Deepest background shadow gears with subtle optical depth-of-field blur */}
-      <div
-        className="clockwork-cw absolute opacity-[0.26]"
-        style={{
-          top: '-4%',
-          right: '-18%',
-          width: 'clamp(440px, 60vw, 940px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '260s',
-          filter: 'blur(4px)',
-        }}
-      >
-        <GearSvg
-          id="nc-deep-ur"
-          variant="matte-gold-rim"
-          teeth={52}
-          spokes={6}
-          spokeWidthDeg={14}
-        />
-      </div>
-
-      <div
-        className="clockwork-ccw absolute opacity-[0.25]"
-        style={{
-          top: '31%',
-          left: '-24%',
-          width: 'clamp(460px, 62vw, 980px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '295s',
-          filter: 'blur(4.5px)',
-        }}
-      >
-        <GearSvg
-          id="nc-deep-ml"
-          variant="matte-gold-rim"
-          teeth={60}
-          spokes={8}
-          spokeWidthDeg={10}
-        />
-      </div>
-
-      <div
-        className="clockwork-cw absolute opacity-[0.2]"
-        style={{
-          top: '65%',
-          right: '-22%',
-          width: 'clamp(460px, 64vw, 1020px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '320s',
-          filter: 'blur(5px)',
-        }}
-      >
-        <GearSvg
-          id="nc-deep-lr"
-          variant="antique-gold"
-          teeth={56}
-          spokes={6}
-          spokeWidthDeg={13}
-        />
-      </div>
-
-      {/* Ultra-faint central astrolabe ring anchoring the deep void behind Selected Work */}
-      <div
-        className="clockwork-ccw absolute left-1/2 opacity-[0.075]"
-        style={{
-          top: '44%',
-          width: 'clamp(460px, 70vw, 1080px)',
-          aspectRatio: '1 / 1',
-          marginLeft: 'calc(clamp(460px, 70vw, 1080px) / -2)',
-          animationDuration: '360s',
-          filter: 'blur(1px)',
-        }}
-      >
-        <EscapementRingSvg id="nc-center-ring" ticksCount={96} majorEvery={8} dashed withCrosshair />
-      </div>
-
-      {/* Layer 3: Mid-depth interlocking horological gear trains along outer margins */}
-      {/* Upper-Left Studio Edge Cluster */}
-      <div
-        className="clockwork-cw absolute opacity-[0.34]"
-        style={{
-          top: '3.5%',
-          left: '-13%',
-          width: 'clamp(280px, 37vw, 570px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '168s',
-          filter: 'blur(1px)',
-        }}
-      >
-        <GearSvg
-          id="nc-mid-ul-main"
-          variant="antique-gold"
-          teeth={40}
-          spokes={5}
-          spokeWidthDeg={15}
-        />
-      </div>
-
-      <div
-        className="clockwork-ccw absolute opacity-[0.36]"
-        style={{
-          top: '14%',
-          left: '4.5%',
-          width: 'clamp(125px, 16vw, 250px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '78s',
-          filter: 'blur(0.8px)',
-        }}
-      >
-        <GearSvg
-          id="nc-mid-ul-pinion"
-          variant="matte-gold-rim"
-          teeth={20}
-          spokes={4}
-          outerR={232}
-          rootR={200}
-          rimInnerR={164}
-          hubR={64}
-          spokeWidthDeg={18}
-          withTicks={false}
-        />
-      </div>
-
-      {/* Studio -> Selected Work Transition Cluster (Right Edge) */}
-      <div
-        className="clockwork-ccw absolute opacity-[0.38]"
-        style={{
-          top: '27.5%',
-          right: '-12%',
-          width: 'clamp(290px, 36vw, 560px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '182s',
-          filter: 'blur(1px)',
-        }}
-      >
-        <GearSvg
-          id="nc-mid-mr-main"
-          variant="matte-gold-rim"
-          teeth={44}
-          spokes={6}
-          spokeWidthDeg={13}
-        />
-      </div>
-
-      <div
-        className="clockwork-cw absolute opacity-[0.28]"
-        style={{
-          top: '36.5%',
-          right: '6.5%',
-          width: 'clamp(120px, 15vw, 230px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '86s',
-          filter: 'blur(0.75px)',
-        }}
-      >
-        <GearSvg
-          id="nc-mid-mr-ratchet"
-          variant="antique-gold"
-          kind="ratchet"
-          teeth={28}
-          spokes={5}
-          outerR={234}
-          rootR={206}
-          rimInnerR={172}
-          spokeWidthDeg={14}
-          withTicks={false}
-        />
-      </div>
-
-      {/* Selected Work Left Edge Interlocking Cluster */}
-      <div
-        className="clockwork-cw absolute opacity-[0.3]"
-        style={{
-          top: '55.5%',
-          left: '-14%',
-          width: 'clamp(300px, 38vw, 590px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '190s',
-          filter: 'blur(1.1px)',
-        }}
-      >
-        <GearSvg
-          id="nc-mid-ll-main"
-          variant="antique-gold"
-          teeth={48}
-          spokes={6}
-          spokeWidthDeg={12}
-        />
-      </div>
-
-      <div
-        className="clockwork-ccw absolute opacity-[0.36]"
-        style={{
-          top: '67.5%',
-          left: '4.8%',
-          width: 'clamp(115px, 14vw, 220px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '70s',
-          filter: 'blur(0.7px)',
-        }}
-      >
-        <GearSvg
-          id="nc-mid-ll-pinion"
-          variant="matte-gold-rim"
-          teeth={18}
-          spokes={4}
-          outerR={232}
-          rootR={198}
-          rimInnerR={162}
-          hubR={62}
-          spokeWidthDeg={19}
-          withTicks={false}
-        />
-      </div>
-
-      {/* Lower-Right Sanctuary Anchor */}
-      <div
-        className="clockwork-ccw absolute opacity-[0.36]"
-        style={{
-          top: '80%',
-          right: '-13%',
-          width: 'clamp(280px, 35vw, 540px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '174s',
-          filter: 'blur(1px)',
-        }}
-      >
-        <GearSvg
-          id="nc-mid-lr-main"
-          variant="matte-gold-rim"
-          teeth={36}
-          spokes={5}
-          spokeWidthDeg={15}
-        />
-      </div>
-
-      {/* Bottom-Left Quiet Corner Cog */}
-      <div
-        className="clockwork-cw absolute opacity-[0.26]"
-        style={{
-          top: '89.5%',
-          left: '-9%',
-          width: 'clamp(210px, 27vw, 410px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '152s',
-          filter: 'blur(1.2px)',
-        }}
-      >
-        <GearSvg
-          id="nc-mid-bl-cog"
-          variant="antique-gold"
-          teeth={32}
-          spokes={5}
-          spokeWidthDeg={15}
-        />
-      </div>
-
-      {/* Layer 4: Crisp hairline escapement rings & delicate Swiss escape wheel */}
-      <div
-        className="clockwork-ccw absolute opacity-[0.42]"
-        style={{
-          top: '9.5%',
-          right: '-8.5%',
-          width: 'clamp(240px, 31vw, 480px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '240s',
-        }}
-      >
-        <EscapementRingSvg id="nc-ring-ur" ticksCount={72} majorEvery={6} />
-      </div>
-
-      <div
-        className="clockwork-cw absolute opacity-[0.36]"
-        style={{
-          top: '19.5%',
-          right: '-3%',
-          width: 'clamp(112px, 14vw, 210px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '64s',
-        }}
-      >
-        <GearSvg
-          id="nc-escape-ur"
-          variant="antique-gold"
-          kind="escape"
-          teeth={15}
-          spokes={3}
-          outerR={234}
-          rootR={162}
-          rimInnerR={146}
-          hubR={52}
-          centerHoleR={18}
-          spokeWidthDeg={14}
-          withTicks={false}
-          withScrews={false}
-        />
-      </div>
-
-      <div
-        className="clockwork-cw absolute opacity-[0.32]"
-        style={{
-          top: '41.5%',
-          left: '-9%',
-          width: 'clamp(210px, 28vw, 430px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '215s',
-        }}
-      >
-        <EscapementRingSvg id="nc-ring-ml" ticksCount={60} majorEvery={5} />
-      </div>
-
-      <div
-        className="clockwork-cw absolute opacity-[0.36]"
-        style={{
-          top: '72%',
-          right: '-10.5%',
-          width: 'clamp(260px, 34vw, 520px)',
-          aspectRatio: '1 / 1',
-          animationDuration: '232s',
-        }}
-      >
-        <EscapementRingSvg id="nc-ring-lr" ticksCount={72} majorEvery={6} />
-      </div>
-
-      {/* Layer 5: Floating golden brass dust motes (lightweight canvas, pauses off-screen) */}
+      {/* Continuous golden brass dust motes drifting across the entire dark center & edges */}
       <BrassDustCanvas />
-
-      {/* Layer 6: Readability scrim, charcoal vignette, and seamless top/bottom transitions */}
-      {/* Center darkening corridor keeps Studio description & Selected Work razor-sharp */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'linear-gradient(90deg, rgba(8,8,8,0.12) 0%, rgba(8,8,8,0.44) 24%, rgba(8,8,8,0.58) 50%, rgba(8,8,8,0.44) 76%, rgba(8,8,8,0.12) 100%)',
-        }}
-      />
-
-      {/* Subtle deep charcoal edge vignette */}
-      <div
-        className="absolute inset-0"
-        style={{
-          boxShadow: 'inset 0 0 180px 36px rgba(4, 4, 4, 0.72)',
-        }}
-      />
 
       {/* Smooth seamless top fade matching Hero's solid obsidian (#11110f) */}
       <div
-        className="absolute inset-x-0 top-0 h-40 md:h-60"
+        className="absolute inset-x-0 top-0 h-28 md:h-40"
         style={{
           background:
-            'linear-gradient(to bottom, #11110f 0%, rgba(17, 17, 15, 0.88) 18%, rgba(13, 13, 11, 0.56) 46%, rgba(8, 8, 8, 0.22) 74%, rgba(8, 8, 8, 0) 100%)',
+            'linear-gradient(to bottom, #11110f 0%, rgba(17, 17, 15, 0.82) 26%, rgba(10, 10, 9, 0.34) 64%, rgba(8, 8, 8, 0) 100%)',
         }}
       />
 
-      {/* Gentle bottom fade so lower mechanisms recede cleanly before Capabilities */}
+      {/* Gentle bottom fade grounding lower corner clockwork before Capabilities */}
       <div
-        className="absolute inset-x-0 bottom-0 h-44 md:h-64"
+        className="absolute inset-x-0 bottom-0 h-28 md:h-40"
         style={{
           background:
-            'linear-gradient(to top, #080808 0%, rgba(8, 8, 8, 0.72) 45%, rgba(8, 8, 8, 0) 100%)',
+            'linear-gradient(to top, #080808 0%, rgba(8, 8, 8, 0.58) 46%, rgba(8, 8, 8, 0) 100%)',
         }}
       />
     </div>
