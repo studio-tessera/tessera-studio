@@ -227,10 +227,19 @@
 
 /* Champagne gold-to-warm-ivory gradient clipped per word for SplitReveal */
 .studio-gold-headline .split-word {
-  background-image: linear-gradient(180deg, #f5e6c8 0%, #ead29e 46%, #c5a059 100%);
+  background-image: linear-gradient(180deg, #fbf1da 0%, #ebd29b 46%, #c5a059 100%);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
+}
+
+@keyframes studio-core-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -6px, 0) scale(1.018); }
+}
+.studio-core-float {
+  animation: studio-core-float 9s ease-in-out infinite;
+  will-change: transform;
 }
 
 @keyframes clockwork-spin-cw {
@@ -267,7 +276,8 @@
     transition-duration: 0.001ms !important;
   }
   .clockwork-cw,
-  .clockwork-ccw {
+  .clockwork-ccw,
+  .studio-core-float {
     animation: none !important;
   }
 }
