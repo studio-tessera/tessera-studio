@@ -235,20 +235,50 @@
 
 @keyframes studio-core-float {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(0, -6px, 0) scale(1.018); }
+  50% { transform: translate3d(0, -5px, 0) scale(1.016); }
 }
 .studio-core-float {
   animation: studio-core-float 9s ease-in-out infinite;
   will-change: transform;
 }
 
+@keyframes studio-core-sheen {
+  0%, 100% { opacity: 0.14; transform: translateX(-18%) rotate(18deg); }
+  50% { opacity: 0.34; transform: translateX(18%) rotate(18deg); }
+}
+.studio-core-sheen {
+  animation: studio-core-sheen 7.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes studio-rocker-a {
+  0%, 100% { transform: rotate(-4.5deg); }
+  50% { transform: rotate(4.5deg); }
+}
+@keyframes studio-rocker-b {
+  0%, 100% { transform: rotate(3.8deg); }
+  50% { transform: rotate(-3.8deg); }
+}
+.studio-rocker-a {
+  animation: studio-rocker-a 5.4s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+  will-change: transform;
+}
+.studio-rocker-b {
+  animation: studio-rocker-b 6.2s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+  will-change: transform;
+}
+
 @keyframes clockwork-spin-cw {
-  from { transform: translate3d(0, 0, 0) rotate(0deg); }
-  to { transform: translate3d(0, 0, 0) rotate(360deg); }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 @keyframes clockwork-spin-ccw {
-  from { transform: translate3d(0, 0, 0) rotate(0deg); }
-  to { transform: translate3d(0, 0, 0) rotate(-360deg); }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
 }
 .clockwork-cw {
   animation-name: clockwork-spin-cw;
@@ -268,6 +298,24 @@
   will-change: transform;
   backface-visibility: hidden;
 }
+.mech-gear-cw {
+  animation-name: clockwork-spin-cw;
+  animation-duration: 28s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+  will-change: transform;
+}
+.mech-gear-ccw {
+  animation-name: clockwork-spin-ccw;
+  animation-duration: 28s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+  will-change: transform;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -277,7 +325,12 @@
   }
   .clockwork-cw,
   .clockwork-ccw,
-  .studio-core-float {
+  .mech-gear-cw,
+  .mech-gear-ccw,
+  .studio-core-float,
+  .studio-core-sheen,
+  .studio-rocker-a,
+  .studio-rocker-b {
     animation: none !important;
   }
 }
