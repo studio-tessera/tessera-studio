@@ -1,7 +1,7 @@
 import { SplitReveal } from '@/components/motion/split-reveal'
 import { Reveal } from '@/components/motion/reveal'
 import { CtaLink, SectionLabel } from '@/components/ui/cta-link'
-import { StudioGoldenCore, StudioMechanicalStage } from '@/components/home/studio-mechanical-stage'
+import { StudioMechanicalStage } from '@/components/home/studio-mechanical-stage'
 
 export function StudioIntro() {
   return (
@@ -13,10 +13,7 @@ export function StudioIntro() {
           </SectionLabel>
         </Reveal>
 
-        {/* Central 3D golden geometric core fused directly behind the main heading */}
         <div className="relative flex min-h-[290px] w-full flex-col items-center justify-center py-10 sm:min-h-[340px] md:min-h-[390px] md:py-16">
-          <StudioGoldenCore />
-
           {/* Controlled dark veil directly behind lettering so every letter stays crisp over bright gold facets */}
           <div
             aria-hidden="true"
